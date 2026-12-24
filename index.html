@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Câmera Paiva</title>
+<meta name="theme-color" content="#1F2226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Câmera Paiva">
+<link rel="manifest" href="manifest.json">
+<script src="config.js"></script>
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--verde:#114722;--vidro:#8FB59B;--carvao:#1F2226;--grafite:#494C52;--nevoa:#ECEDEB;--pedra:#8A8D91;--bord:#C97A6E;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+ --tex:repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 8px),linear-gradient(#2B2E33,#17191C)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.4 "DM Sans",Arial,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#vista{flex:1;position:relative;overflow:hidden;background:#000}
+#tela{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cam{display:none}
+#aviso{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;background-color:var(--carvao);background-image:var(--tex);z-index:6}
+#aviso.show{display:grid}
+#aviso>div{max-width:440px;background:rgba(255,255,255,.05);border:1px solid rgba(143,181,155,.3);padding:22px 20px}
+#aviso b{font-size:18px}
+#aviso ol{text-align:left;font-size:14px;color:#cfd3cf;padding-left:20px;margin:12px 0 0}
+#aviso button{margin-top:16px}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(var(--st) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;background:linear-gradient(rgba(23,25,28,.8),transparent);z-index:3}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(23,25,28,.62);border:1px solid rgba(143,181,155,.35);border-radius:4px;padding:0 12px;height:44px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.chip.ctx{flex:1;justify-content:flex-start}
+.chip.ctx span{overflow:hidden;text-overflow:ellipsis}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:4px;background:rgba(23,25,28,.62);border:1px solid rgba(255,255,255,.14);flex:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ic.on{background:var(--vidro);border-color:var(--vidro);color:var(--carvao)}
+#bMarca:not(.on){position:relative}
+#bMarca:not(.on)::after{content:"";position:absolute;width:30px;height:2px;background:var(--bord);transform:rotate(-45deg)}
+.gps{position:absolute;left:10px;top:calc(var(--st) + 62px);z-index:3;font-size:12px;background:rgba(23,25,28,.7);padding:3px 9px;border-left:3px solid var(--pedra)}
+.gps.ok{border-color:var(--vidro);color:#d9eadf}.gps.al{border-color:var(--bord);color:#f1d3ce}
+.nuvem{position:absolute;right:10px;top:calc(var(--st) + 62px);z-index:3;font-size:12px;background:rgba(23,25,28,.7);padding:3px 9px;border-left:3px solid var(--vidro);display:none}
+.nuvem.show{display:block}.nuvem.al{border-color:var(--bord)}
+.rec{position:absolute;top:calc(var(--st) + 90px);right:10px;z-index:3;background:#B42318;padding:3px 10px;font-size:14px;font-weight:700;display:none}
+.rec.show{display:block}
+.zoom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+.zoom button{width:42px;height:42px;border-radius:50%;background:rgba(23,25,28,.62);border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700}
+.zoom button.on{color:var(--vidro);border-color:var(--vidro)}
+.bar{background-color:var(--carvao);background-image:var(--tex);border-top:2px solid var(--verde);padding:8px 18px calc(var(--sb) + 14px)}
+.modos{display:flex;justify-content:center;gap:26px;margin-bottom:10px;font-size:13px;font-weight:700;letter-spacing:.14em}
+.modos button{padding:6px 4px;opacity:.55;border-bottom:2px solid transparent}
+.modos button.on{opacity:1;color:var(--vidro);border-color:var(--vidro)}
+.ctrl{display:flex;align-items:center;justify-content:space-between}
+#gal{width:54px;height:54px;border-radius:4px;border:1.5px solid var(--vidro);background:#2B2E33 center/cover;flex:none}
+#disp{width:78px;height:78px;border-radius:50%;border:4px solid var(--nevoa);display:grid;place-items:center;flex:none;box-shadow:0 0 0 1px rgba(143,181,155,.5)}
+#disp i{display:block;width:62px;height:62px;border-radius:50%;background:var(--nevoa);transition:all .15s}
+#disp.vid i{background:#B42318}
+#disp.gravando i{width:30px;height:30px;border-radius:4px;background:#B42318}
+#disp:active i{transform:scale(.9)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s;z-index:4}
+/* painéis: vidro escuro sobre cimento */
+.pn{position:fixed;inset:0;z-index:10;background-color:var(--carvao);background-image:var(--tex);color:var(--nevoa);display:none;flex-direction:column}
+.pn.show{display:flex}
+.pn header{position:relative;background-color:#17191C;background-image:radial-gradient(ellipse at 85% 0,rgba(143,181,155,.14),transparent 60%),var(--tex);color:#fff;padding:calc(var(--st) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--verde)}
+.pn header .tema{width:38px;height:38px;border-radius:50%;border:1px solid var(--vidro);display:grid;place-items:center;color:var(--vidro);flex:none}
+.pn header .tt{flex:1;line-height:1.15}
+.pn header .tt small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--vidro);font-weight:700}
+.pn header h2{margin:0;font-size:19px}
+.pn header button{min-height:44px;padding:0 12px;border:1px solid rgba(143,181,155,.5);border-radius:4px;font-size:14px;letter-spacing:.03em}
+.pn .cnt{flex:1;overflow:auto;padding:14px 14px calc(var(--sb) + 24px);-webkit-overflow-scrolling:touch}
+.cx{background:rgba(255,255,255,.045);border:1px solid rgba(143,181,155,.22);padding:4px 14px 14px;margin-bottom:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cx h3{margin:10px 0 2px;font-size:12px;letter-spacing:.16em;color:var(--vidro);display:flex;align-items:center;gap:8px}
+label{display:block;font-size:13px;font-weight:700;color:#c4c8c4;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:48px;padding:8px 10px;border:1px solid #5C6065;border-radius:4px;background:#2B2E33;color:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--vidro);outline-offset:0;border-color:var(--vidro)}
+select option,select optgroup{background:#2B2E33;color:#fff}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:48px;padding:0 16px;border:1px solid rgba(236,237,235,.55);border-radius:4px;background:transparent;color:#fff;font-weight:700}
+.btn.pri{background:var(--verde);border-color:var(--vidro);color:#fff}
+.btn.warn{border-color:var(--bord);color:#f1d3ce}
+.btn:disabled{opacity:.5}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 16px}
+.chk label{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--nevoa);margin:6px 0}
+.chk input{width:22px;height:22px;min-height:0;accent-color:#2f7a48}
+.nota{font-size:13px;color:#aeb2ae;margin:10px 0 0}
+.pend{font-size:12px;color:#e6c9a0;border-left:3px solid #A8884A;padding:2px 8px;margin-top:8px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+.grade button{aspect-ratio:1;background:#333 center/cover;border-radius:3px;position:relative;overflow:hidden;border:1px solid rgba(143,181,155,.2)}
+.grade button b{position:absolute;left:4px;bottom:4px;font-size:11px;background:rgba(23,25,28,.75);color:#fff;padding:1px 5px}
+.grade button i{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:#A8884A}
+.grade button i.ok{background:var(--vidro)}
+.dia{font-weight:700;margin:14px 0 6px;font-size:12px;letter-spacing:.14em;color:var(--vidro);text-transform:uppercase}
+#verM{flex:1;display:grid;place-items:center;background:#000;overflow:hidden}
+#verM img,#verM video{max-width:100%;max-height:100%}
+#verInfo{background:rgba(23,25,28,.95);padding:10px 14px;font-size:13px;max-height:30vh;overflow:auto;border-top:1px solid rgba(143,181,155,.25)}
+#verInfo a{color:var(--vidro)}
+#verActs{display:flex;gap:8px;padding:10px 14px calc(var(--sb) + 10px);background:#17191C;flex-wrap:wrap}
+#verActs .btn{flex:1}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 112px);transform:translateX(-50%);background:rgba(23,25,28,.95);border-left:3px solid var(--vidro);color:#fff;padding:10px 16px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+#pos{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;display:none;align-items:center;gap:10px;background:rgba(23,25,28,.92);border:1px solid rgba(143,181,155,.3);border-top:3px solid var(--verde);padding:10px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#pos.show{display:flex}
+#pos img{width:52px;height:52px;object-fit:cover;border-radius:3px;flex:none}
+#pos span{flex:1;font-size:13px;line-height:1.3;color:#cfd3cf}
+#bGerar,.gerar{flex:none;min-height:52px;padding:0 18px;border-radius:4px;background:var(--verde);border:1px solid var(--vidro);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+#pos .x{flex:none;width:40px;height:40px;font-size:18px;color:#cfd3cf}
+.pri-op{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pri-op button{min-height:48px;border:1px solid #5C6065;border-radius:4px;background:#2B2E33;color:#fff;font-weight:700;font-size:14px}
+.pri-op button.on{background:var(--verde);border-color:var(--vidro)}
+.pri-op button[data-p=Urgente].on{background:#9E3A2F;border-color:#C97A6E}
+#tFoto{width:100%;max-height:220px;object-fit:contain;background:#000;display:block;border:1px solid rgba(143,181,155,.25)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border:1px solid currentColor;margin-right:4px}
+.tag.tf{color:var(--vidro)}
+.ok{color:#a9d3b5}.al{color:#f1b9ae}
+.marca-p{display:flex;align-items:center;gap:10px}
+.marca-p b{font-size:13px;letter-spacing:.22em;line-height:1.05}.marca-p b small{display:block;font-size:9px;letter-spacing:.3em;color:var(--vidro)}
+/* login */
+#pLogin .cnt{display:grid;place-items:center}
+#pLogin .cx{width:100%;max-width:420px}
+@media (orientation:landscape) and (max-height:520px){#app{flex-direction:row}.bar{display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:2px solid var(--verde);padding:10px calc(env(safe-area-inset-right) + 12px) 10px 12px}.ctrl{flex-direction:column-reverse;gap:22px}.modos{flex-direction:column;gap:8px;margin:0 0 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="vista">
+  <canvas id="tela"></canvas>
+  <video id="cam" playsinline muted autoplay></video>
+  <div class="top">
+   <button class="ic" id="bAj" aria-label="Ajustes"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="3"/><path d="M11 1v3M11 18v3M1 11h3M18 11h3M3.9 3.9l2.1 2.1M16 16l2.1 2.1M3.9 18.1L6 16M16 6l2.1-2.1"/></svg></button>
+   <button class="chip ctx" id="bCtx"><svg width="16" height="16" fill="none" stroke="#8FB59B" stroke-width="2"><path d="M8 1C5 1 3 3.3 3 6c0 4 5 9 5 9s5-5 5-9c0-2.7-2-5-5-5z"/></svg><span id="ctxTxt">Escolher condomínio</span></button>
+   <button class="ic on" id="bMarca" aria-label="Marca d'água ligada" aria-pressed="true" title="Marca d'água"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="18" height="14" rx="2"/><path d="M5 14h8M5 11h5"/></svg></button>
+   <button class="ic" id="bTorch" aria-label="Lanterna"><svg width="22" height="22" fill="currentColor"><path d="M12 1L4 13h6l-1 8 8-12h-6z"/></svg></button>
+   <button class="ic" id="bVira" aria-label="Trocar câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a8 8 0 0114-3l2 2M19 14a8 8 0 01-14 3l-2-2"/><path d="M19 2v5h-5M3 20v-5h5"/></svg></button>
+  </div>
+  <div class="gps" id="gpsTxt">Buscando GPS…</div>
+  <div class="nuvem" id="nuvem"></div>
+  <div class="rec" id="recTxt">● 00:00</div>
+  <div class="zoom" id="zoom"></div>
+  <div id="flash"></div>
+  <div id="pos" role="status"><img id="posImg" alt=""><span id="posTxt">Foto salva</span><button id="bGerar"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M10 6v8M6 10h8"/></svg>Gerar tarefa</button><button class="x" id="posX" aria-label="Fechar">✕</button></div>
+  <div id="aviso"><div><b id="avisoT">Abrindo a câmera…</b><div id="avisoD" style="font-size:14px;opacity:.85;margin-top:8px"></div><button class="btn pri" id="bTenta">Tentar de novo</button></div></div>
+ </div>
+ <div class="bar">
+  <div class="modos"><button id="mFoto" class="on">FOTO</button><button id="mVid">VÍDEO</button></div>
+  <div class="ctrl">
+   <button id="gal" aria-label="Galeria"></button>
+   <button id="disp" aria-label="Fotografar"><i></i></button>
+   <button class="ic" id="bModelo" aria-label="Modelo da marca" style="width:54px;height:54px"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M5 15h10M5 18h6"/></svg></button>
+  </div>
+ </div>
+</div>
+
+<!-- Entrar -->
+<section class="pn" id="pLogin">
+ <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="4" y="9" width="12" height="9" rx="1.5"/><path d="M7 9V6a3 3 0 016 0v3"/></svg></span><div class="tt"><small>CÂMERA PAIVA</small><h2>Entrar</h2></div><span class="marca-p"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 23V3h9a7 7 0 010 14H9" fill="none" stroke="#8FB59B" stroke-width="3"/></svg><b>PAIVA<small>CONDOMÍNIOS</small></b></span></header>
+ <div class="cnt">
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>SEU ACESSO</h3>
+   <label for="lEmail">E-mail cadastrado na Central</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
+   <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números">
+   <div class="acts"><button class="btn pri" id="bEntrar" style="flex:1;min-height:54px;font-size:17px">Entrar</button></div>
+   <p class="nota" id="lMsg">Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.</p>
+  </div>
+ </div>
+</section>
+
+<!-- Contexto -->
+<section class="pn" id="pCtx">
+ <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 18V7l7-4 7 4v11"/><path d="M8 18v-5h4v5M7 9h1M12 9h1"/></svg></span><div class="tt"><small>REGISTRO</small><h2>Onde e para quê</h2></div><button data-fecha>Pronto</button></header>
+ <div class="cnt">
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 14V6l6-4 6 4v8"/></svg>CONDOMÍNIO</h3>
+   <select id="fCond" aria-label="Condomínio"></select>
+   <p id="condFixo" style="margin:8px 0 0;font-weight:700" hidden></p>
+   <p class="nota" id="condAuto"></p>
+   <div id="wImpl" hidden>
+    <div class="acts"><button class="btn" id="bImpl">+ Incluir condomínio em implantação</button></div>
+    <div id="fImpl" hidden><label for="iNome">Nome do condomínio</label><input id="iNome" maxlength="80" placeholder="Ex.: Residencial Jardim das Flores">
+     <label for="iEnd">Endereço (opcional)</label><input id="iEnd" maxlength="140" placeholder="Rua, número, bairro">
+     <div class="acts"><button class="btn pri" id="bImplOk" style="flex:1">Incluir na lista</button><button class="btn" id="bImplX">Cancelar</button></div>
+     <p class="nota">Recebe um código provisório (9001, 9002…) até ganhar o código oficial na Base mestre. Fica visível só para usuários master e operacionais.</p></div>
+   </div>
+  </div>
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 1C5 1 3 3.3 3 6c0 4 5 9 5 9s5-5 5-9c0-2.7-2-5-5-5z"/><circle cx="8" cy="6" r="1.6"/></svg>LOCAL NO CONDOMÍNIO</h3>
+   <label for="fLocalSel">Local</label><select id="fLocalSel"></select>
+   <div id="wOutro" hidden><label for="fOutro">Digite o local</label><input id="fOutro" maxlength="80" placeholder="Ex.: Shaft da prumada 3, barrilete"></div>
+   <div id="wTorre" hidden><label for="fTorre">Torre</label><select id="fTorre"></select></div>
+   <div id="wAndar" hidden><label for="fAndar">Andar</label><select id="fAndar"></select></div>
+   <p class="nota" id="localTxt"></p>
+  </div>
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M10.5 2.5a3 3 0 00-3.9 3.9L2 11v3h3l4.6-4.6a3 3 0 003.9-3.9L11.5 7.5l-2-2z"/></svg>SERVIÇO</h3>
+   <div class="row" style="grid-template-columns:2fr 1fr">
+    <div><label for="fTipo">Ação</label><select id="fTipo"></select></div>
+    <div><label for="fEtapa">Etapa</label><select id="fEtapa"><option value="">—</option><option>Antes</option><option>Durante</option><option>Depois</option></select></div>
+   </div>
+   <label for="fObs">Observação</label><textarea id="fObs" placeholder="O que foi feito ou visto"></textarea>
+   <div class="acts"><button class="btn" id="bLimpaCtx">Limpar local e observação</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- Gerar tarefa -->
+<section class="pn" id="pTar">
+ <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="4" y="3" width="12" height="15" rx="1.5"/><path d="M7 3V2h6v1M7.5 10l2 2 3.5-4"/></svg></span><div class="tt"><small>SISTEMA DE TAREFAS</small><h2>Gerar tarefa</h2></div><button data-fecha>Cancelar</button></header>
+ <div class="cnt">
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1.5" y="3.5" width="13" height="10" rx="1"/><circle cx="8" cy="8.5" r="2.5"/></svg>FOTO ANEXADA</h3>
+   <img id="tFoto" alt="Foto anexada"><p class="nota" id="tInfo"></p>
+  </div>
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 4h10M3 8h10M3 12h6"/></svg>O QUE PRECISA SER FEITO</h3>
+   <input id="tTit" maxlength="120" aria-label="O que precisa ser feito" placeholder="Ex.: Trocar lâmpada do hall da torre B">
+   <label>Prioridade</label><div class="pri-op" id="tPri"><button data-p="Baixa">Baixa</button><button data-p="Média" class="on">Média</button><button data-p="Alta">Alta</button><button data-p="Urgente">Urgente</button></div>
+   <label for="tDesc">Detalhes (opcional)</label><textarea id="tDesc" placeholder="Explique o problema"></textarea>
+   <div class="acts"><button class="gerar" id="bCriaTar" style="flex:1;min-height:56px">Criar tarefa com esta foto</button></div>
+   <p class="nota">A foto, o condomínio, o local, o GPS, a data e a hora vão junto para o sistema de tarefas.</p>
+  </div>
+ </div>
+</section>
+
+<!-- Ajustes / modelo -->
+<section class="pn" id="pAj">
+ <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8"/></svg></span><div class="tt"><small>CÂMERA PAIVA</small><h2>Marca d'água e ajustes</h2></div><button data-fecha>Pronto</button></header>
+ <div class="cnt">
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>RESPONSÁVEL NA MARCA</h3>
+   <p id="aUser" style="margin:8px 0 0;font-weight:700"></p><p class="nota" style="margin-top:2px">Vem do seu usuário na Central de cadastros e permissões. Não é editável aqui.</p>
+   <div class="acts"><button class="btn" id="bSair">Sair deste aparelho</button></div>
+  </div>
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1.5" y="4" width="10" height="9" rx="1"/><path d="M11.5 7l3-2v7l-3-2"/></svg>CÂMERA SEMPRE LIBERADA</h3>
+   <p id="permTxt" style="margin:8px 0 0;font-weight:700"></p>
+   <p class="nota" style="margin-top:4px"><b>Android (Chrome):</b> na primeira vez, toque em <b>Permitir</b> (não em "Somente desta vez"). Para conferir: cadeado ao lado do endereço › Permissões › Câmera e Local = Permitir.<br><b>iPhone (Safari):</b> Ajustes do iPhone › Apps › Safari › Câmera = Permitir e Localização = Permitir. Instalar na tela de início (Compartilhar › Adicionar à Tela de Início) evita novos pedidos.<br>Quem guarda essa autorização é o navegador do celular; o app só consegue usar a câmera depois que ela for permitida ali.</p>
+  </div>
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M4 10h6M4 7.5h4"/></svg>PRÉVIA AO VIVO</h3>
+   <canvas id="prevAj" style="width:100%;max-height:42vh;object-fit:contain;background:#000;display:block;margin-top:8px"></canvas>
+   <label>Modelo</label><div class="chk" id="mods"></div>
+   <div class="row">
+    <div><label for="aPos">Posição</label><select id="aPos"><option value="bl">Embaixo à esquerda</option><option value="br">Embaixo à direita</option><option value="tl">Em cima à esquerda</option></select></div>
+    <div><label for="aTam">Tamanho</label><select id="aTam"><option value=".8">Pequeno</option><option value="1" selected>Médio</option><option value="1.25">Grande</option></select></div>
+   </div>
+   <label>Campos que aparecem</label><div class="chk" id="campos"></div>
+  </div>
+  <div class="cx">
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 2v8M5 7l3 3 3-3M2 12v2h12v-2"/></svg>ARQUIVOS</h3>
+   <label for="aQual">Qualidade</label><select id="aQual"><option value="720">720p (arquivos menores)</option><option value="1080" selected>1080p</option><option value="1440">Máxima disponível</option></select>
+   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label></div>
+   <p class="nota">Toda foto e todo vídeo são baixados neste aparelho e enviados ao Drive da Paiva, na pasta do condomínio (código de 4 dígitos). Sem internet, o envio espera na fila.</p>
+   <p class="nota" id="sobre"></p>
+  </div>
+ </div>
+</section>
+
+<!-- Galeria -->
+<section class="pn" id="pGal">
+ <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M2.5 13l4-4 3 3 2-2 6 6"/></svg></span><div class="tt"><small>REGISTROS</small><h2>Galeria</h2></div><button id="bCsv">Planilha</button><button data-fecha>Câmera</button></header>
+ <div class="cnt"><p class="nota" id="gFila"></p><div id="gGrade"></div></div>
+</section>
+
+<!-- Visualizar -->
+<section class="pn" id="pVer" style="background:#000">
+ <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5"/><circle cx="10" cy="10" r="3"/></svg></span><div class="tt"><small>REGISTRO</small><h2 id="verT">Registro</h2></div><button data-fecha>Voltar</button></header>
+ <div id="verM"></div>
+ <div id="verInfo"></div>
+ <div id="verActs"><button class="gerar" id="vTar" style="flex:1 1 100%">Gerar tarefa</button><button class="btn pri" id="vShare">Enviar</button><button class="btn" id="vDown">Baixar de novo</button><button class="btn warn" id="vDel">Apagar daqui</button></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const fData=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+const fHora=(d,s)=>pad(d.getHours())+':'+pad(d.getMinutes())+(s?':'+pad(d.getSeconds()):'');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)};
+const LS=k=>'cameraPaiva.'+k;
+const ler=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(LS(k))||'null');return v??d}catch(e){return d}};
+const grava=(k,v)=>{try{localStorage.setItem(LS(k),JSON.stringify(v))}catch(e){}};
+
+/* ---------- ajustes ---------- */
+/* endereço do servidor (Apps Script da planilha CÂMERA PAIVA · Base de dados). Vazio = modo sem servidor */
+const SERVIDOR_URL=window.CAMERA_SERVIDOR||'';
+const DEF={modelo:'rodape',pos:'bl',tam:1,qual:1080,som:true,resp:'',campos:{hora:1,data:1,dia:1,cond:1,end:1,local:1,gps:1,precisao:1,tipo:1,tarefa:1,obs:1,resp:1,codigo:1,logo:1}};
+let AJ=ler('ajustes',{});AJ={...DEF,...AJ,campos:{...DEF.campos,...(AJ.campos||{})}};
+if(!AJ.v2){AJ.modelo='rodape';AJ.v2=1;grava('ajustes',AJ)} // padrão Paiva 24/12: duas linhas na base, fora da imagem
+let CTX=ler('ctx',{cond:'',tipo:'Manutenção preventiva',etapa:'',localSel:'',outro:'',torre:'',andar:'',local:'',obs:''});
+let CONDS=ler('conds',{}),CFG=ler('cfg',null),TOKEN=ler('token','');
+let modo='foto',marcaOn=ler('marca',true); // 1ª vez ligada; depois vale a última escolha do usuário
+/* usuário logado: nome, função e condomínios liberados vêm da Central de cadastros e permissões */
+let USER=ler('usuario',null);
+const respNome=()=>USER&&USER.nome?USER.nome:''; // marca d'água sempre começa ligada
+
+/* ---------- hora conferida pela internet ---------- */
+let offset=0,horaRede=false;
+async function sincHora(){try{const t0=Date.now();const r=await fetch(location.href.split('#')[0]+'?t='+t0,{method:'HEAD',cache:'no-store'});const t1=Date.now();const d=r.headers.get('date');
+ if(d){const srv=new Date(d).getTime();if(!isNaN(srv)){offset=srv+500-(t0+t1)/2;if(Math.abs(offset)<2000)offset=0;horaRede=true}}}catch(e){}}
+const agora=()=>new Date(Date.now()+offset);
+
+/* ---------- GPS ---------- */
+let POS=null,ENDR={txt:'',lat:null,lon:null,t:0},watch=null;
+function dist(a,b){const R=6371000,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon);
+ const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function iniciaGPS(){if(!navigator.geolocation){$('gpsTxt').textContent='Aparelho sem GPS';$('gpsTxt').className='gps al';return}
+ watch=navigator.geolocation.watchPosition(p=>{POS={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude,t:p.timestamp};
+  const g=$('gpsTxt');g.textContent='GPS ±'+Math.round(POS.acc)+' m';g.className='gps '+(POS.acc<=50?'ok':'al');autoCond();buscaEnd();sujo=true},
+ e=>{const g=$('gpsTxt');g.textContent=e.code===1?'GPS bloqueado: libere a localização':'Sem sinal de GPS';g.className='gps al'},
+ {enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+let endBusy=false;
+async function buscaEnd(){if(!POS||endBusy||!navigator.onLine)return;
+ if(ENDR.lat!=null&&dist(ENDR,POS)<40&&Date.now()-ENDR.t<600000)return;
+ endBusy=true;try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=pt-BR&lat='+POS.lat+'&lon='+POS.lon);
+  if(r.ok){const j=await r.json(),a=j.address||{};
+   const rua=[a.road||a.pedestrian||a.footway,a.house_number].filter(Boolean).join(', ');
+   const txt=[rua,a.suburb||a.neighbourhood||a.quarter,(a.city||a.town||a.village||a.municipality)+(a['ISO3166-2-lvl4']?' - '+a['ISO3166-2-lvl4'].split('-')[1]:'')].filter(x=>x&&x!=='undefined').join(' · ');
+   ENDR={txt:txt||j.display_name||'',lat:POS.lat,lon:POS.lon,t:Date.now()};sujo=true}}catch(e){}
+ setTimeout(()=>endBusy=false,1500)}
+function autoCond(){if(!POS)return;let best=null;
+ for(const c of Object.values(CONDS)){if(!c.gps)continue;const d=dist(POS,c.gps);if(d<=(c.raio||200)&&(!best||d<best.d))best={c,d}}
+ if(best&&CTX.cond!==best.c.cod&&(!CTX.manual||!ehOp())){CTX.cond=best.c.cod;grava('ctx',CTX);ctxUI();toast('Condomínio detectado: '+best.c.nome)}}
+
+/* ---------- câmera ---------- */
+const v=$('cam'),tela=$('tela'),tx=tela.getContext('2d');
+let stream=null,face='environment',track=null,torch=false,espelho=false;
+const ehCel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let abrindo=false;
+async function abreCam(){
+ if(abrindo)return;
+ if(!window.isSecureContext&&location.hostname!=='localhost'){$('aviso').classList.add('show');$('avisoT').textContent='Este endereço não libera a câmera.';
+  $('avisoD').innerHTML='O celular só libera câmera e GPS em página segura (https). Abrir o arquivo pelo WhatsApp, e-mail ou gerenciador de arquivos não funciona.<ol><li>Abra o link oficial da Câmera Paiva no Chrome (Android) ou Safari (iPhone).</li><li>Toque em Permitir quando pedir câmera e localização.</li></ol>';$('bTenta').style.display='none';return}
+ abrindo=true;
+ $('aviso').classList.add('show');$('avisoT').textContent='Abrindo a câmera…';$('avisoD').textContent='';$('bTenta').style.display='none';
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('avisoT').textContent='Este navegador não libera a câmera.';$('avisoD').textContent='Abra o link no Chrome (Android) ou Safari (iPhone).';return}
+ const q=+AJ.qual,lado=q>=1440?4096:q===1080?1920:1280,outro=q>=1440?3072:q===1080?1080:720;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:lado},height:{ideal:outro}},audio:false});
+  v.srcObject=stream;await v.play().catch(()=>{});track=stream.getVideoTracks()[0];torch=false;
+  {const fm=(track.getSettings&&track.getSettings().facingMode)||'';espelho=fm==='user'||(!fm&&(face==='user'||!ehCel))} // câmera frontal/notebook: prévia como espelho$('bTorch').classList.remove('on');
+  zoomUI();$('aviso').classList.remove('show');abrindo=false}
+ catch(e){abrindo=false;$('avisoT').textContent=e.name==='NotAllowedError'?'A câmera foi bloqueada.':'Não consegui abrir a câmera.';
+  $('avisoD').innerHTML=e.name==='NotAllowedError'?'<ol><li>Toque no cadeado ao lado do endereço (ou em Ajustes do navegador).</li><li>Em Permissões, marque Câmera e Localização como Permitir.</li><li>Volte aqui e toque em Tentar de novo.</li></ol>':E(String(e.message||e));$('bTenta').style.display=''}}
+$('bTenta').onclick=abreCam;
+$('bMarca').onclick=()=>{if(gravando){toast('Pare a gravação para mudar a marca');return}marcaOn=!marcaOn;grava('marca',marcaOn);const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'));toast(marcaOn?'Marca d\'água ligada':'Marca d\'água desligada (os dados continuam no registro)')};
+$('bVira').onclick=()=>{if(gravando)return;face=face==='environment'?'user':'environment';abreCam()};
+$('bTorch').onclick=async()=>{if(!track)return;const c=track.getCapabilities?track.getCapabilities():{};if(!c.torch){toast('Lanterna indisponível nesta câmera');return}
+ torch=!torch;try{await track.applyConstraints({advanced:[{torch}]});$('bTorch').classList.toggle('on',torch)}catch(e){toast('Lanterna indisponível')}};
+function zoomUI(){const z=$('zoom');z.innerHTML='';const c=track&&track.getCapabilities?track.getCapabilities():{};if(!c.zoom)return;
+ const vals=[c.zoom.min,1,2,3,5].filter((x,i,a)=>x>=c.zoom.min&&x<=c.zoom.max&&a.indexOf(x)===i).sort((a,b)=>a-b);
+ z.innerHTML=vals.map(x=>'<button data-z="'+x+'">'+(+x.toFixed(1))+'×</button>').join('');}
+$('zoom').onclick=async e=>{const b=e.target.closest('[data-z]');if(!b||!track)return;try{await track.applyConstraints({advanced:[{zoom:+b.dataset.z}]});[...$('zoom').children].forEach(x=>x.classList.toggle('on',x===b))}catch(x){}};
+
+/* ---------- marca d'água ---------- */
+function wrap(c,t,w){const ws=String(t).split(/\s+/),ls=[];let l='';for(const x of ws){const n=l?l+' '+x:x;if(c.measureText(n).width>w&&l){ls.push(l);l=x}else l=n}if(l)ls.push(l);return ls}
+const fC=p=>p.lat.toFixed(6)+', '+p.lon.toFixed(6);
+function dadosMarca(dt,codigo){const c=AJ.campos,cond=CONDS[CTX.cond],L=[];
+ if(c.cond&&cond)L.push({t:cond.cod+' · '+cond.nome,b:1});
+ if(c.end){const e=ENDR.txt&&POS&&ENDR.lat!=null&&dist(ENDR,POS)<150?ENDR.txt:(cond&&cond.end)||'';if(e)L.push({t:e})}
+ if(c.local&&CTX.local)L.push({t:CTX.local});
+ if(c.gps)L.push({t:POS?'GPS '+fC(POS)+(c.precisao?'  ±'+Math.round(POS.acc)+' m'+(POS.alt!=null?'  alt. '+Math.round(POS.alt)+' m':''):''):'GPS sem sinal'});
+ const tt=[c.tipo&&CTX.tipo,CTX.etapa].filter(Boolean).join(' · ');if(tt)L.push({t:tt,b:1});
+ if(c.obs&&CTX.obs)L.push({t:CTX.obs,o:1});
+ if(c.resp&&respNome())L.push({t:'Resp.: '+respNome()+(USER.funcao?' ('+USER.funcao+')':'')});
+ return{L,foot:[c.logo&&'PAIVA CONDOMÍNIOS',c.codigo&&codigo&&'Cód. '+codigo,horaRede&&'hora conferida'].filter(Boolean).join('   ·   ')}}
+/* modelo padrão: faixa de 2 linhas ABAIXO da imagem (não cobre a foto) */
+const rodape=()=>marcaOn&&AJ.modelo==='rodape';
+const faixaAlt=W=>Math.round(Math.max(30,W/1080*30*AJ.tam)*2.9);
+function cabe(c,t,w){if(c.measureText(t).width<=w)return t;while(t.length>3&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function carimboRodape(c,W,H,dt,codigo){const k=AJ.campos,cond=CONDS[CTX.cond],bh=faixaAlt(W),fs=Math.round(bh/2.9),F='"DM Sans",Arial,sans-serif',px=Math.round(fs*.7);
+ c.save();c.fillStyle='#1F2226';c.fillRect(0,H,W,bh);c.fillStyle='#114722';c.fillRect(0,H,W,Math.max(2,Math.round(fs*.12)));c.fillStyle='#8FB59B';c.fillRect(0,H,Math.max(4,Math.round(fs*.22)),bh);
+ const l1=[[k.data&&fData(dt),k.hora&&fHora(dt,1),k.dia&&DIAS[dt.getDay()].slice(0,3)].filter(Boolean).join(' '),k.cond&&cond&&cond.cod+' '+cond.nome,k.local&&CTX.local,k.tipo&&[CTX.tipo,CTX.etapa].filter(Boolean).join(' · '),k.obs&&CTX.obs].filter(Boolean).join('  |  ');
+ const e=k.end?(ENDR.txt&&POS&&ENDR.lat!=null&&dist(ENDR,POS)<150?ENDR.txt:(cond&&cond.end)||''):'';
+ const l2=[k.gps&&(POS?'GPS '+fC(POS)+(k.precisao?' ±'+Math.round(POS.acc)+' m':''):'GPS sem sinal'),e,k.resp&&respNome()&&'Resp.: '+respNome()+(USER&&USER.funcao?' ('+USER.funcao+')':''),k.codigo&&codigo&&'Cód. '+codigo,horaRede&&'hora conferida',k.logo&&'PAIVA'].filter(Boolean).join('  |  ');
+ const x=Math.round(fs*.22)+px,w=W-x-px;c.textBaseline='middle';
+ const ajusta=(t,peso,f0)=>{c.font=peso+' '+f0+'px '+F;const k=Math.max(.62,Math.min(1,w/c.measureText(t).width));c.font=peso+' '+Math.round(f0*k)+'px '+F}; // encolhe para caber tudo; só corta se ficar pequeno demais
+ c.fillStyle='#fff';ajusta(l1,'700',fs);c.fillText(cabe(c,l1,w),x,H+bh*.32);
+ c.fillStyle='#cfe0d4';ajusta(l2,'500',Math.round(fs*.86));c.fillText(cabe(c,l2,w),x,H+bh*.72);c.restore()}
+function carimbo(c,W,H,dt,codigo){if(AJ.modelo==='rodape'){carimboRodape(c,W,H,dt,codigo);return}
+ const s=Math.max(.42,Math.min(W,H)/1080)*AJ.tam,m=Math.round(22*s),F='"DM Sans",system-ui,Arial,sans-serif',k=AJ.campos;
+ const {L,foot}=dadosMarca(dt,codigo);c.save();c.textBaseline='alphabetic';
+ if(AJ.modelo==='minimo'){const cond=CONDS[CTX.cond];
+  const t=[k.data&&fData(dt),k.hora&&fHora(dt,1),k.cond&&cond&&cond.nome,k.gps&&POS&&fC(POS),k.codigo&&codigo].filter(Boolean).join('  ·  ');
+  c.font='700 '+Math.round(26*s)+'px '+F;const w=Math.min(c.measureText(t).width,W-2*m-20*s),bh=46*s;
+  const x=AJ.pos==='br'?W-m-w-20*s:m,y=AJ.pos==='tl'?m:H-m-bh;
+  c.fillStyle='rgba(15,17,19,.66)';c.fillRect(x,y,w+20*s,bh);c.fillStyle='#fff';c.fillText(t,x+10*s,y+32*s,W-2*m-20*s);c.restore();return}
+ const faixa=AJ.modelo==='faixa',pw=faixa?W:Math.min(W-2*m,Math.round(820*s)),pd=Math.round(18*s),tw=pw-2*pd-10*s;
+ const fs=Math.round(26*s),lh=Math.round(fs*1.3),rows=[];
+ for(const l of L){c.font=(l.b?'700 ':'500 ')+fs+'px '+F;let ws=wrap(c,l.t,tw);if(l.o)ws=ws.slice(0,2);for(const w of ws)rows.push({t:w,b:l.b})}
+ const big=Math.round((faixa?70:88)*s),head=(k.hora||k.data)?big+Math.round(12*s):0,ft=foot?Math.round(38*s):0;
+ const ph=pd+head+rows.length*lh+ft+pd*.5;
+ const x=faixa?0:(AJ.pos==='br'?W-m-pw:m),y=faixa?H-ph:(AJ.pos==='tl'?m:H-m-ph);
+ c.fillStyle='rgba(15,17,19,.62)';c.fillRect(x,y,pw,ph);c.fillStyle='#8FB59B';c.fillRect(x,y,Math.max(4,6*s),ph);
+ let cy=y+pd;const lx=x+pd+10*s;
+ if(head){c.fillStyle='#fff';c.font='800 '+big+'px '+F;let hx=lx;
+  if(k.hora){const ht=fHora(dt);c.fillText(ht,lx,cy+big*.86);hx=lx+c.measureText(ht).width+16*s;
+   c.font='700 '+Math.round(30*s)+'px '+F;c.fillStyle='#8FB59B';c.fillText(':'+pad(dt.getSeconds()),hx-6*s,cy+big*.86);hx+=c.measureText(':00').width+10*s;
+   c.fillStyle='#8FB59B';c.fillRect(hx,cy+big*.12,Math.max(2,4*s),big*.78);hx+=20*s}
+  c.fillStyle='#fff';c.font='700 '+Math.round(31*s)+'px '+F;if(k.data)c.fillText(fData(dt),hx,cy+big*.45);
+  c.font='500 '+Math.round(25*s)+'px '+F;c.fillStyle='#dbe8de';if(k.dia)c.fillText(DIAS[dt.getDay()],hx,cy+big*.84);cy+=head}
+ for(const r of rows){c.fillStyle='#fff';c.font=(r.b?'700 ':'500 ')+fs+'px '+F;c.fillText(r.t,lx,cy+fs);cy+=lh}
+ if(foot){c.font='700 '+Math.round(19*s)+'px '+F;c.fillStyle='#8FB59B';c.fillText(foot,lx,cy+Math.round(27*s),pw-2*pd)}
+ c.restore()}
+
+/* ---------- desenho contínuo (o que você vê é o que grava) ---------- */
+const marca=document.createElement('canvas');let seg=-1,sujo=true,codAtual='';
+function loop(){
+ if(v.videoWidth){const w=v.videoWidth,h=v.videoHeight;
+  const th=h+(rodape()?faixaAlt(w):0);
+  if(tela.width!==w||tela.height!==th){tela.width=w;tela.height=th;marca.width=w;marca.height=th;sujo=true}
+  const d=agora(),sg=Math.floor(d.getTime()/1000);
+  if(sg!==seg||sujo){seg=sg;sujo=false;const m=marca.getContext('2d');m.clearRect(0,0,w,th);carimbo(m,w,h,d,codAtual)}
+  if(espelho){tx.save();tx.translate(w,0);tx.scale(-1,1);tx.drawImage(v,0,0,w,h);tx.restore()}else tx.drawImage(v,0,0,w,h);
+  if(marcaOn)tx.drawImage(marca,0,0);
+  if($('pAj').classList.contains('show')){const pv=$('prevAj'),k=Math.min(1,640/Math.max(w,h));if(pv.width!==Math.round(w*k)){pv.width=Math.round(w*k);pv.height=Math.round(h*k)}pv.getContext('2d').drawImage(tela,0,0,pv.width,pv.height)}}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- código de verificação ---------- */
+const codigoNovo=()=>{const a=new Uint8Array(4);crypto.getRandomValues(a);const x=[...a].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();return'PC-'+x.slice(0,4)+'-'+x.slice(4)};
+async function hash(blob){try{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()));return[...h].map(n=>n.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+
+/* ---------- banco local (IndexedDB) ---------- */
+let DB=null;
+const abreDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('cameraPaiva',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('midia'))d.createObjectStore('midia',{keyPath:'id'});if(!d.objectStoreNames.contains('tarefas'))d.createObjectStore('tarefas',{keyPath:'id'})};r.onsuccess=()=>ok(DB=r.result);r.onerror=()=>no(r.error)});
+const tx2=(m,f,st='midia')=>new Promise((ok,no)=>{const t=DB.transaction(st,m),s=t.objectStore(st);const r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
+const salvaReg=r=>tx2('readwrite',s=>s.put(r));
+const todos=()=>tx2('readonly',s=>s.getAll());
+const apaga=id=>tx2('readwrite',s=>s.delete(id));
+const pegaReg=id=>tx2('readonly',s=>s.get(id));
+const salvaTar=t=>tx2('readwrite',s=>s.put(t),'tarefas');
+
+function meta(dt,codigo,tipo){const cond=CONDS[CTX.cond];
+ return{id:'r'+dt.getTime().toString(36)+Math.random().toString(36).slice(2,5),tipo,quando:dt.toISOString(),horaConferida:horaRede,codigo,envio:SERVIDOR_URL&&TOKEN?'pendente':'local',
+  cond:CTX.cond||'',condNome:cond?cond.nome:'',tipoServ:CTX.tipo,etapa:CTX.etapa,local:CTX.local,localPadrao:CTX.localSel==='__outro'?'':CTX.localSel,localDigitado:CTX.localSel==='__outro',torre:CTX.torre||'',andar:CTX.andar||'',obs:CTX.obs,resp:respNome(),respId:USER&&USER.id||'',
+  lat:POS?POS.lat:null,lon:POS?POS.lon:null,precisao:POS?Math.round(POS.acc):null,alt:POS&&POS.alt!=null?Math.round(POS.alt):null,
+  endereco:ENDR.txt||(cond&&cond.end)||'',distCond:POS&&cond&&cond.gps?Math.round(dist(POS,cond.gps)):null,
+  noLocal:POS&&cond&&cond.gps?dist(POS,cond.gps)<=(cond.raio||200):null,marca:marcaOn}}
+async function miniatura(src){const c=document.createElement('canvas'),k=240/Math.max(src.width||src.videoWidth,src.height||src.videoHeight);
+ c.width=Math.round((src.width||src.videoWidth)*k);c.height=Math.round((src.height||src.videoHeight)*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+const nome=r=>[(r.cond||'0000'),r.quando.slice(0,10),fHora(new Date(r.quando)).replace(':','h'),r.codigo].join('_')+'.'+(r.tipo==='video'?(/mp4/.test(r.mime)?'mp4':'webm'):'jpg');
+async function guarda(r,blob){r.mime=blob.type;r.tam=blob.size;r.sha256=await hash(blob);r.blob=blob;
+ try{await salvaReg(r)}catch(e){toast('Sem espaço para guardar no app. Salve no aparelho.');baixa(r);return}
+ $('gal').style.backgroundImage='url('+r.thumb+')';baixa(r);mostraPos(r);fila()}
+function baixa(r){const u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=nome(r);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+
+/* ---------- foto ---------- */
+async function foto(){if(!v.videoWidth)return;
+ const dt=agora();codAtual=codigoNovo();sujo=true;
+ const c=document.createElement('canvas'),vh=v.videoHeight;c.width=v.videoWidth;c.height=vh+(rodape()?faixaAlt(c.width):0);const k=c.getContext('2d');
+ k.drawImage(v,0,0);if(marcaOn)carimbo(k,c.width,vh,dt,codAtual); // foto salva sem espelho: placas e textos legíveis
+ const f=$('flash');f.style.opacity=.8;setTimeout(()=>f.style.opacity=0,90);navigator.vibrate&&navigator.vibrate(30);
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));const r=meta(dt,codAtual,'foto');r.thumb=await miniatura(c);
+ await guarda(r,blob);codAtual='';sujo=true}
+
+/* ---------- vídeo ---------- */
+let gravando=false,rec=null,partes=[],audio=null,iniRec=0,timerRec=null,recMeta=null;
+async function iniciaVideo(){
+ if(!window.MediaRecorder||!tela.captureStream){toast('Este aparelho não grava vídeo pelo navegador');return}
+ const st=tela.captureStream(30);
+ if(AJ.som){try{audio=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true}});audio.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){toast('Sem microfone: vídeo sem som')}}
+ const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+ const br=AJ.qual>=1440?10e6:AJ.qual==1080?6e6:3e6;
+ try{rec=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:br}:{})}catch(e){rec=new MediaRecorder(st)}
+ partes=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)partes.push(e.data)};
+ const dt=agora();codAtual=codigoNovo();sujo=true;recMeta=meta(dt,codAtual,'video');recMeta.thumb=await miniatura(tela);
+ rec.onstop=async()=>{const blob=new Blob(partes,{type:(rec.mimeType||mime||'video/webm').split(';')[0]});recMeta.duracao=Math.round((Date.now()-iniRec)/1000);
+  if(audio){audio.getTracks().forEach(t=>t.stop());audio=null}
+  await guarda(recMeta,blob);codAtual='';sujo=true};
+ rec.start(1000);gravando=true;iniRec=Date.now();$('disp').classList.add('gravando');$('recTxt').classList.add('show');
+ timerRec=setInterval(()=>{const s=Math.floor((Date.now()-iniRec)/1000);$('recTxt').textContent='● '+pad(Math.floor(s/60))+':'+pad(s%60)},500);
+ if('wakeLock' in navigator)navigator.wakeLock.request('screen').catch(()=>{})}
+function paraVideo(){if(!rec)return;gravando=false;clearInterval(timerRec);$('disp').classList.remove('gravando');$('recTxt').classList.remove('show');try{rec.stop()}catch(e){}}
+$('disp').onclick=()=>{if(modo==='foto')foto();else if(gravando)paraVideo();else iniciaVideo()};
+const setModo=m=>{if(gravando)return;modo=m;$('mFoto').classList.toggle('on',m==='foto');$('mVid').classList.toggle('on',m==='video');$('disp').classList.toggle('vid',m==='video');$('disp').setAttribute('aria-label',m==='foto'?'Fotografar':'Gravar')};
+$('mFoto').onclick=()=>setModo('foto');$('mVid').onclick=()=>setModo('video');
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='AudioVolumeUp'||e.key==='VolumeUp')&&!document.querySelector('.pn.show')){e.preventDefault();$('disp').click()}});
+
+/* ---------- gerar tarefa (elo com o sistema de tarefas) ---------- */
+// Endereço do sistema de tarefas: preenchido quando ele existir. Contrato em INTEGRACAO-TAREFAS.md
+const TAREFAS_URL='';
+let posT=null,regTar=null,priTar='Média';
+const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.indexOf(t)>=0; // telas liberadas na Central
+function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa');$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
+$('posX').onclick=()=>$('pos').classList.remove('show');
+function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(posT);
+ $('tFoto').src=r.thumb;const d=new Date(r.quando);
+ $('tInfo').textContent=[r.condNome||'Sem condomínio',fData(d)+' '+fHora(d),r.lat!=null?'GPS ±'+r.precisao+' m':'sem GPS',r.resp?'por '+r.resp:''].filter(Boolean).join(' · ');
+ $('tTit').value=[r.local,r.obs].filter(Boolean).join(': ').slice(0,120);$('tDesc').value='';priTar=/corretiva|ocorr/i.test(r.tipoServ||'')?'Alta':'Média';
+ [...$('tPri').children].forEach(b=>b.classList.toggle('on',b.dataset.p===priTar));
+ $('bCriaTar').disabled=false;abre('pTar');setTimeout(()=>$('tTit').focus(),200)}
+$('bGerar').onclick=()=>{if(regTar)abreTarefa(regTar)};
+$('tPri').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;priTar=b.dataset.p;[...$('tPri').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('bCriaTar').onclick=async()=>{const r=regTar;if(!r)return;const tit=$('tTit').value.trim();if(!tit){toast('Escreva o que precisa ser feito');$('tTit').focus();return}
+ $('bCriaTar').disabled=true;const agoraD=agora();
+ const t={id:'t'+agoraD.getTime().toString(36)+Math.random().toString(36).slice(2,5),versao:1,origem:'camera',status:'aguardando envio',
+  criadaEm:agoraD.toISOString(),criadaPor:{id:USER&&USER.id||'',nome:respNome(),funcao:USER&&USER.funcao||''},
+  condominio:{cod:r.cond,nome:r.condNome},titulo:tit,descricao:$('tDesc').value.trim(),prioridade:priTar,tipoServico:r.tipoServ,local:r.local,
+  local_gps:r.lat!=null?{lat:r.lat,lon:r.lon,precisao:r.precisao}:null,
+  torre:r.torre||'',andar:r.andar||'',envio:SERVIDOR_URL&&TOKEN?'pendente':'local',
+  anexos:[{midiaId:r.id,tipo:r.tipo,codigo:r.codigo,quando:r.quando,sha256:r.sha256,arquivo:nome(r),marca:r.marca!==false,drive_url:r.drive_url||''}]};
+ try{await salvaTar(t);const full=await pegaReg(r.id);if(full){full.tarefaId=t.id;await salvaReg(full)}}catch(e){toast('Não consegui guardar a tarefa');$('bCriaTar').disabled=false;return}
+ $('pTar').classList.remove('show');$('pVer').classList.remove('show');
+ fila();if(TAREFAS_URL){location.href=TAREFAS_URL+'#nova-da-camera-'+t.id}else toast(t.envio==='pendente'?'Tarefa criada com a foto. Enviando para a planilha de tarefas.':'Tarefa criada com a foto (guardada neste aparelho).')};
+
+/* ---------- painéis ---------- */
+const abre=id=>{$(id).classList.add('show')};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fecha]');if(f){f.closest('.pn').classList.remove('show');if(f.closest('#pVer'))$('verM').innerHTML=''}});
+$('bCtx').onclick=()=>{ctxForm();abre('pCtx')};$('bAj').onclick=()=>{ajUI();abre('pAj')};$('bModelo').onclick=()=>{const o=['rodape','completo','minimo'];AJ.modelo=o[(o.indexOf(AJ.modelo)+1)%3];grava('ajustes',AJ);sujo=true;toast('Modelo: '+{rodape:'duas linhas na base',completo:'quadro sobre a imagem',minimo:'uma linha'}[AJ.modelo])};
+$('gal').onclick=()=>{if(!pode('Galeria')){toast('Galeria não liberada para o seu usuário');return}galeria();abre('pGal')};
+
+/* contexto: condomínio → local padrão → torre → andar (bases da Base mestre) */
+function opCond(){const l=Object.values(CONDS).sort((a,b)=>a.cod.localeCompare(b.cod));
+ $('fCond').innerHTML=(l.length===1?'':'<option value="">— escolha —</option>')+l.map(c=>'<option value="'+E(c.cod)+'">'+E(c.cod+' · '+c.nome)+'</option>').join('')}
+const locaisDe=cod=>(CFG&&CFG.locais||[]).filter(l=>l.cod==='*'||l.cod===cod);
+const torresDe=cod=>(CFG&&CFG.torres||[]).filter(t=>t.cod===cod);
+const nomeTorre=t=>/^(ÚNICA|UNICA)$/i.test(t)?'Torre única':/^torre/i.test(t)?t:'Torre '+t;
+function andaresDe(t){if(!t)return[];const L=['Térreo'];for(let n=t.regra==='SAN_NOAH'?2:1;n<=t.ultimo;n++)L.push(n+'º andar');return L}
+function opLocal(){const L=locaisDe(CTX.cond),g={};for(const l of L)(g[l.grupo||'Outros']=g[l.grupo||'Outros']||[]).push(l);
+ const ord=['Acesso','Torre','Áreas comuns','Lazer','Áreas técnicas'];const gs=Object.keys(g).sort((a,b)=>(ord.indexOf(a)+99)%99-(ord.indexOf(b)+99)%99||a.localeCompare(b));
+ $('fLocalSel').innerHTML='<option value="">— escolha o local —</option>'+gs.map(k=>'<optgroup label="'+E(k)+'">'+g[k].sort((a,b)=>a.local.localeCompare(b.local)).map(l=>'<option value="'+E(l.local)+'">'+E(l.local)+'</option>').join('')+'</optgroup>').join('')+'<option value="__outro">Outro local (digitar)</option>'}
+function localAtual(){return locaisDe(CTX.cond).find(l=>l.local===CTX.localSel)||null}
+function compoeLocal(){const l=localAtual(),ts=torresDe(CTX.cond);let base=CTX.localSel==='__outro'?(CTX.outro||'').trim():CTX.localSel;
+ const pedeT=(l&&l.torre)||CTX.localSel==='__outro';const t=pedeT&&ts.length>1&&CTX.torre?nomeTorre(CTX.torre):'';
+ const an=l&&l.andar&&CTX.andar?CTX.andar:'';CTX.local=[base,t,an].filter(Boolean).join(' · ');return CTX.local}
+function localUI(){const l=localAtual(),ts=torresDe(CTX.cond),outro=CTX.localSel==='__outro';
+ $('wOutro').hidden=!outro;const pedeT=((l&&l.torre)||outro)&&ts.length>1;$('wTorre').hidden=!pedeT;
+ if(pedeT){$('fTorre').innerHTML=(outro?'<option value="">— não se aplica —</option>':'<option value="">— escolha a torre —</option>')+ts.map(t=>'<option value="'+E(t.torre)+'">'+E(nomeTorre(t.torre))+'</option>').join('');if(!ts.some(t=>t.torre===CTX.torre))CTX.torre='';$('fTorre').value=CTX.torre}
+ else if(ts.length===1)CTX.torre=ts[0].torre;else if(!outro)CTX.torre='';
+ const pedeA=!!(l&&l.andar)&&(ts.length<=1||CTX.torre);$('wAndar').hidden=!pedeA;
+ if(pedeA){const t=ts.find(x=>x.torre===CTX.torre)||ts[0];const A=andaresDe(t);$('fAndar').innerHTML='<option value="">— escolha o andar —</option>'+A.map(a=>'<option>'+E(a)+'</option>').join('');if(A.indexOf(CTX.andar)<0)CTX.andar='';$('fAndar').value=CTX.andar}
+ else CTX.andar='';
+ compoeLocal();$('localTxt').textContent=CTX.local?'Na marca d\'água: '+CTX.local:(l&&l.andar&&ts.length>1&&!CTX.torre?'Escolha a torre para ver os andares.':'');grava('ctx',CTX);sujo=true}
+const ACOES_PADRAO=['Vistoria geral','Vistoria geral de garagem','Vistoria de área comum','Implantação','Manutenção preventiva','Manutenção corretiva','Ocorrência','Obra / projeto','Limpeza / conservação','Outro'];
+const acoes=()=>(CFG&&CFG.acoes&&CFG.acoes.length?CFG.acoes.map(a=>a.acao):ACOES_PADRAO);
+function opTipo(){const L=acoes().slice();if(CTX.tipo&&L.indexOf(CTX.tipo)<0)L.unshift(CTX.tipo);$('fTipo').innerHTML=L.map(a=>'<option>'+E(a)+'</option>').join('')}
+const ehOp=()=>!!(USER&&(USER.operacional||/^(master|admin|operacional|gestor)$/i.test(USER.perfil||'')));
+function condUI(){const op=ehOp(),c=CONDS[CTX.cond];$('fCond').hidden=!op;$('condFixo').hidden=op;$('wImpl').hidden=!op||!SERVIDOR_URL;
+ if(!op)$('condFixo').textContent=c?c.cod+' · '+c.nome:'Nenhum condomínio liberado para o seu usuário'}
+function ctxForm(){opCond();opTipo();condUI();$('fCond').value=CONDS[CTX.cond]?CTX.cond:'';opLocal();
+ if(CTX.localSel&&CTX.localSel!=='__outro'&&!localAtual())CTX.localSel='';$('fLocalSel').value=CTX.localSel||'';$('fOutro').value=CTX.outro||'';
+ ['Tipo','Etapa','Obs'].forEach(k=>$('f'+k).value=CTX[k.toLowerCase()]||'');localUI();
+ const c=CONDS[CTX.cond];$('condAuto').textContent=!ehOp()&&Object.keys(CONDS).length>1?'Definido pelo GPS entre os condomínios liberados para você.':POS&&c&&c.gps?'Você está a '+Math.round(dist(POS,c.gps))+' m deste condomínio.':Object.keys(CONDS).length?(Object.keys(CONDS).length===1?'Condomínio liberado para o seu usuário.':'Condomínios liberados para o seu usuário na Central.'):'Lista de condomínios ainda não carregada (precisa de internet na primeira vez).';}
+function ctxUI(){if(!CONDS[CTX.cond]&&!ehOp()){const k=Object.keys(CONDS).sort()[0];if(k){CTX.cond=k;grava('ctx',CTX)}}const c=CONDS[CTX.cond];compoeLocal();$('ctxTxt').textContent=c?[c.nome,CTX.local||CTX.tipo].filter(Boolean).join(' · '):'Escolher condomínio';sujo=true}
+$('pCtx').addEventListener('input',e=>{const t=e.target;if(!t.id||!t.id.startsWith('f'))return;
+ if(t.id==='fCond'){CTX.cond=t.value;CTX.manual=!!t.value;CTX.localSel='';CTX.torre='';CTX.andar='';opLocal();$('fLocalSel').value=''}
+ else if(t.id==='fLocalSel'){CTX.localSel=t.value;CTX.andar='';if(t.value==='__outro')setTimeout(()=>$('fOutro').focus(),50)}
+ else if(t.id==='fOutro')CTX.outro=t.value;else if(t.id==='fTorre'){CTX.torre=t.value;CTX.andar=''}else if(t.id==='fAndar')CTX.andar=t.value;
+ else CTX[t.id.slice(1).toLowerCase()]=t.value;
+ localUI();grava('ctx',CTX);ctxUI()});
+$('bLimpaCtx').onclick=()=>{CTX.obs='';CTX.localSel='';CTX.outro='';CTX.andar='';CTX.etapa='';grava('ctx',CTX);ctxForm();ctxUI()};
+
+$('bImpl').onclick=()=>{$('fImpl').hidden=false;$('bImpl').hidden=true;setTimeout(()=>$('iNome').focus(),50)};
+$('bImplX').onclick=()=>{$('fImpl').hidden=true;$('bImpl').hidden=false};
+$('bImplOk').onclick=async()=>{const n=$('iNome').value.trim();if(n.length<3){toast('Informe o nome do condomínio');return}if(!navigator.onLine){toast('Precisa de internet para incluir');return}
+ $('bImplOk').disabled=true;try{const j=await api('implantacao',{nome:n,endereco:$('iEnd').value.trim()});
+  if(!j.ok){toast(j.erro||'Não foi possível incluir');return}aplicaCfg(j.config);CTX.cond=j.cod;CTX.manual=true;CTX.localSel='';grava('ctx',CTX);
+  $('iNome').value='';$('iEnd').value='';$('fImpl').hidden=true;$('bImpl').hidden=false;ctxForm();ctxUI();toast((j.repetido?'Já estava na lista: ':'Incluído: ')+j.cod+' · '+n.toUpperCase())}
+ catch(e){toast('Não consegui falar com o servidor')}finally{$('bImplOk').disabled=false}};
+
+/* servidor: login, bases e fila de envio ao Drive */
+async function api(acao,dados){const r=await fetch(SERVIDOR_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,token:TOKEN,...dados}),redirect:'follow'});
+ if(!r.ok)throw new Error('servidor '+r.status);const j=await r.json();if(j.erro==='login_expirado'){TOKEN='';grava('token','');pedeLogin('Seu acesso expirou. Entre de novo.');throw new Error('login')}return j}
+function aplicaCfg(cfg){if(!cfg)return;CFG=cfg;grava('cfg',CFG);const o={};
+ for(const c of cfg.condominios||[])o[c.cod]={cod:c.cod,nome:c.nome,end:c.end||'',gps:Array.isArray(c.gps)&&isFinite(c.gps[0])?{lat:+c.gps[0],lon:+c.gps[1]}:(c.gps&&isFinite(c.gps.lat)?{lat:+c.gps.lat,lon:+c.gps.lon}:null),raio:+c.raio||200};
+ CONDS=o;grava('conds',CONDS);const ks=Object.keys(CONDS);if(ks.length===1)CTX.cond=ks[0];if(!CONDS[CTX.cond])CTX.cond='';grava('ctx',CTX);ctxUI();autoCond()}
+function pedeLogin(msg){$('lMsg').textContent=msg||'Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.';abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
+$('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin').value.trim();if(!email||!pin){$('lMsg').textContent='Informe e-mail e PIN.';return}
+ $('bEntrar').disabled=true;$('lMsg').textContent='Conferindo…';
+ try{const j=await api('login',{email,pin});if(!j.ok){$('lMsg').textContent=j.erro||'Não foi possível entrar.';return}
+  TOKEN=j.token;grava('token',TOKEN);USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
+ catch(e){$('lMsg').textContent=navigator.onLine?'Não consegui falar com o servidor. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.'}
+ finally{$('bEntrar').disabled=false}};
+$('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});
+$('bSair').onclick=()=>{const b=$('bSair');if(b.textContent!=='Confirmar saída'){b.textContent='Confirmar saída';setTimeout(()=>b.textContent='Sair deste aparelho',4000);return}
+ TOKEN='';USER=null;grava('token','');grava('usuario',null);$('pAj').classList.remove('show');pedeLogin('Você saiu. Fotos que ainda estavam na fila continuam guardadas e sobem quando alguém entrar.')};
+const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
+let filaBusy=false;
+async function fila(){if(!SERVIDOR_URL||!TOKEN||filaBusy||!navigator.onLine||!DB)return;filaBusy=true;
+ try{const rs=(await todos()).filter(r=>r.envio==='pendente').sort((a,b)=>a.quando.localeCompare(b.quando));
+  for(const r of rs){if(r.blob.size>45e6){r.envio='grande';await salvaReg(r);continue}
+   const m={id:r.id,quando:r.quando,horaConferida:r.horaConferida,tipo:r.tipo,cod:r.cond,condominio:r.condNome,torre:r.torre,local:r.local,andar:r.andar,localDigitado:r.localDigitado,
+    tipoServico:r.tipoServ,etapa:r.etapa,obs:r.obs,lat:r.lat,lon:r.lon,precisao:r.precisao,endereco:r.endereco,dist:r.distCond,noLocal:r.noLocal,marca:r.marca!==false,codigo:r.codigo,sha256:r.sha256,arquivo:nome(r),mime:r.mime,tarefaId:r.tarefaId||''};
+   const j=await api('upload',{meta:m,arquivo:await b64(r.blob)});
+   if(j.ok){const f=await pegaReg(r.id);if(f){f.envio='ok';f.drive_url=j.drive_url;f.drive_id=j.drive_id;await salvaReg(f)}}else{toast('Drive recusou: '+(j.erro||'erro'));break}}
+  const ts=(await tx2('readonly',s=>s.getAll(),'tarefas')).filter(t=>t.envio==='pendente');
+  for(const t of ts){const a=t.anexos&&t.anexos[0];const m=a&&await pegaReg(a.midiaId);if(m&&m.envio==='pendente')continue;if(a&&m)a.drive_url=m.drive_url||'';
+   const j=await api('tarefa',{tarefa:t});if(j.ok){t.envio='ok';t.status='enviada';await salvaTar(t)}}
+ }catch(e){}finally{filaBusy=false;nuvemUI()}}
+async function nuvemUI(){if(!SERVIDOR_URL||!DB){$('nuvem').classList.remove('show');return}
+ try{const n=(await todos()).filter(r=>r.envio==='pendente').length;const e=$('nuvem');e.classList.toggle('show',n>0);e.classList.toggle('al',!navigator.onLine);e.textContent=n?(navigator.onLine?'Enviando ao Drive: '+n:'Sem internet · '+n+' na fila'):''}catch(e){}}
+addEventListener('online',fila);addEventListener('offline',nuvemUI);setInterval(fila,60000);
+/* sem servidor: lista de condomínios do arquivo condominios.json (modo teste) */
+async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{const j=await api('config',{});if(j.ok){USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config)}}catch(e){}}else if(!TOKEN)pedeLogin();return}
+ try{const r=await fetch('condominios.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+  const cfg={condominios:(Array.isArray(j)?j:(j.condominios||[])).filter(c=>c&&/^\d{4}$/.test(String(c.cod))&&c.nome&&(!c.sit||/ativ/i.test(c.sit))).map(c=>({cod:String(c.cod),nome:String(c.nome),end:String(c.end||''),gps:c.gps||null,raio:+c.raio||200})),torres:j.torres||[],locais:j.locais||[]};
+  if(USER&&Array.isArray(USER.condominios)&&USER.condominios.length&&USER.condominios.indexOf('*')<0)cfg.condominios=cfg.condominios.filter(c=>USER.condominios.indexOf(c.cod)>=0);
+  aplicaCfg(cfg)}catch(e){if(CFG)aplicaCfg(CFG)}}
+/* ajustes */
+const MODS=[['rodape','Duas linhas na base (padrão)'],['completo','Quadro sobre a imagem'],['minimo','Uma linha sobre a imagem']];
+const CAMPOS=[['hora','Hora'],['data','Data'],['dia','Dia da semana'],['cond','Condomínio'],['end','Endereço'],['local','Local'],['gps','Coordenadas'],['precisao','Precisão e altitude'],['tipo','Tipo'],['obs','Observação'],['resp','Responsável'],['codigo','Código de verificação'],['logo','Nome Paiva']];
+async function permUI(){const e=$('permTxt');let st='';try{st=(await navigator.permissions.query({name:'camera'})).state}catch(x){}
+ e.textContent=st==='granted'?'Câmera liberada para sempre neste aparelho.':st==='denied'?'Câmera bloqueada neste navegador: siga os passos abaixo.':'O navegador ainda pode perguntar. Na próxima vez, escolha Permitir.';e.className=st==='granted'?'ok':st==='denied'?'al':''}
+function ajUI(){permUI();$('mods').innerHTML=MODS.map(m=>'<label><input type="radio" name="mod" value="'+m[0]+'"'+(AJ.modelo===m[0]?' checked':'')+'>'+m[1]+'</label>').join('');
+ $('campos').innerHTML=CAMPOS.map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(AJ.campos[c[0]]?' checked':'')+'>'+c[1]+'</label>').join('');
+ $('aUser').textContent=USER&&USER.nome?USER.nome+(USER.funcao?' · '+USER.funcao:''):'Usuário não identificado';$('aPos').value=AJ.pos;$('aTam').value=String(AJ.tam);$('aQual').value=String(AJ.qual);$('aSom').checked=AJ.som;
+ $('sobre').textContent='Hora '+(horaRede?'conferida pela internet'+(offset?' (relógio do aparelho difere '+Math.round(offset/1000)+' s)':''):'do aparelho (sem conferência pela internet)')+'. '+(SERVIDOR_URL?(TOKEN?'Conectado ao servidor da Paiva.':'Sem login no servidor.'):'Modo teste: sem envio ao Drive.')}
+$('pAj').addEventListener('input',e=>{const t=e.target;if(t.name==='mod')AJ.modelo=t.value;else if(t.dataset.c)AJ.campos[t.dataset.c]=t.checked?1:0;
+ else if(t.id==='aPos'){AJ.pos=t.value;if(!marcaOn)toast('A marca está desligada: ligue para ver a posição')}else if(t.id==='aTam')AJ.tam=+t.value;else if(t.id==='aSom')AJ.som=t.checked;
+ else if(t.id==='aQual'){AJ.qual=+t.value;grava('ajustes',AJ);abreCam()}grava('ajustes',AJ);sujo=true});
+
+/* galeria */
+let REGS=[];
+async function galeria(){REGS=(await todos()).sort((a,b)=>b.quando.localeCompare(a.quando));let html='',dia='';
+ for(const r of REGS){const d=r.quando.slice(0,10);if(d!==dia){if(dia)html+='</div>';dia=d;html+='<div class="dia">'+E(fData(new Date(r.quando))+' · '+DIAS[new Date(r.quando).getDay()])+'</div><div class="grade">'}
+  html+='<button data-v="'+E(r.id)+'" style="background-image:url('+E(r.thumb)+')"><b>'+(r.tipo==='video'?'▶ '+(r.duracao||0)+'s':fHora(new Date(r.quando)))+(r.tarefaId?' · tarefa':'')+'</b>'+(r.envio&&r.envio!=='local'?'<i class="'+(r.envio==='ok'?'ok':'')+'" title="'+(r.envio==='ok'?'No Drive':'Na fila')+'"></i>':'')+'</button>'}
+ $('gGrade').innerHTML=REGS.length?html+'</div>':'<p class="nota">Nenhuma foto ou vídeo ainda.</p>';
+ const pend=REGS.filter(r=>r.envio==='pendente').length;$('gFila').textContent=SERVIDOR_URL?(pend?pend+' arquivo(s) esperando envio ao Drive (ponto ocre). Ponto verde = já está no Drive.':'Tudo enviado ao Drive.'):'Modo teste: os arquivos ficam neste aparelho.'}
+let atual=null,urlVer=null;
+$('gGrade').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;atual=REGS.find(r=>r.id===b.dataset.v);if(!atual)return;
+ if(urlVer)URL.revokeObjectURL(urlVer);urlVer=URL.createObjectURL(atual.blob);const r=atual,d=new Date(r.quando);
+ $('verM').innerHTML=r.tipo==='video'?'<video src="'+urlVer+'" controls playsinline autoplay></video>':'<img src="'+urlVer+'" alt="">';
+ $('verT').textContent=(r.tipo==='video'?'Vídeo ':'Foto ')+fData(d)+' '+fHora(d,1);
+ $('verInfo').innerHTML=['<b>'+E(r.condNome||'Sem condomínio')+'</b> · '+E([r.tipoServ,r.etapa].filter(Boolean).join(' · ')),
+  r.lat!=null?E(r.lat.toFixed(6)+', '+r.lon.toFixed(6))+' ±'+E(r.precisao)+' m · <a href="https://www.google.com/maps?q='+r.lat+','+r.lon+'" target="_blank" rel="noopener">mapa</a>':'<span class="tag al">sem GPS</span>',
+  r.noLocal===true?'<span class="tag ok">No condomínio ('+E(r.distCond)+' m)</span>':r.noLocal===false?'<span class="tag al">Fora do raio ('+E(r.distCond)+' m)</span>':'',
+  E(r.local||''),E(r.endereco),r.drive_url?'<a href="'+E(r.drive_url)+'" target="_blank" rel="noopener">Abrir no Drive</a>':(r.envio==='pendente'?'<span class="tag" style="color:#e6c9a0">na fila do Drive</span>':r.envio==='grande'?'<span class="tag al">grande demais para o envio automático</span>':''),(r.tarefaId?'<span class="tag tf">tarefa criada</span> ':'')+(r.marca===false?'<span class="tag al">sem marca d\'água</span> ':'')+'Código '+E(r.codigo)+' · hora '+(r.horaConferida?'conferida':'do aparelho')+(r.obs?'<br>'+E(r.obs):'')].filter(Boolean).join('<br>');
+ $('vDel').textContent='Apagar daqui';$('vTar').hidden=!pode('Gerar tarefa');abre('pVer')};
+$('vShare').onclick=async()=>{if(!atual)return;const f=new File([atual.blob],nome(atual),{type:atual.mime});
+ const txt=[atual.condNome,atual.tipoServ,fData(new Date(atual.quando))+' '+fHora(new Date(atual.quando)),atual.lat!=null?'https://www.google.com/maps?q='+atual.lat+','+atual.lon:''].filter(Boolean).join('\n');
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:txt})}catch(e){}}else{baixa(atual);toast('Envio direto indisponível: arquivo baixado')}};
+$('vDown').onclick=()=>{if(atual)baixa(atual)};
+$('vTar').onclick=()=>{if(atual)abreTarefa(atual)};
+$('vDel').onclick=async()=>{if(!atual)return;const b=$('vDel');if(atual.envio==='pendente'){toast('Ainda não foi para o Drive. Espere o envio antes de apagar.');return}if(b.textContent!=='Confirmar'){b.textContent='Confirmar';setTimeout(()=>b.textContent='Apagar daqui',4000);return}
+ await apaga(atual.id);$('pVer').classList.remove('show');$('verM').innerHTML='';await galeria();toast('Apagado');atualizaThumb()};
+$('bCsv').onclick=async()=>{const rs=(await todos()).sort((a,b)=>a.quando.localeCompare(b.quando));
+ const C=[['Data',r=>fData(new Date(r.quando))],['Hora',r=>fHora(new Date(r.quando),1)],['Hora conferida',r=>r.horaConferida?'sim':'não'],['Arquivo',r=>r.tipo],['Cód. condomínio',r=>r.cond],['Condomínio',r=>r.condNome],['Tipo',r=>r.tipoServ],['Etapa',r=>r.etapa],['Local',r=>r.local],['Torre',r=>r.torre||''],['Andar',r=>r.andar||''],['Local digitado',r=>r.localDigitado?'sim':'não'],['Observação',r=>r.obs],['Responsável',r=>r.resp],['Latitude',r=>r.lat??''],['Longitude',r=>r.lon??''],['Precisão (m)',r=>r.precisao??''],['Endereço',r=>r.endereco],['Distância do condomínio (m)',r=>r.distCond??''],['No condomínio',r=>r.noLocal===true?'sim':r.noLocal===false?'não':''],['Marca d\'água',r=>r.marca===false?'não':'sim'],['Código',r=>r.codigo],['Nome do arquivo',r=>nome(r)],['SHA-256',r=>r.sha256],['Drive',r=>r.drive_url||(r.envio==='pendente'?'na fila':'')]];
+ const q=x=>{x=String(x??'');return/[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+ const csv='\ufeff'+[C.map(c=>c[0]).join(';'),...rs.map(r=>C.map(c=>q(c[1](r))).join(';'))].join('\r\n');
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='registros-camera-'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+async function atualizaThumb(){try{const l=await todos();l.sort((a,b)=>b.quando.localeCompare(a.quando));$('gal').style.backgroundImage=l[0]?'url('+l[0].thumb+')':''}catch(e){}}
+
+/* ---------- início ---------- */
+let fechouCam=false,tVis=null;
+document.addEventListener('visibilitychange',()=>{clearTimeout(tVis);
+ if(document.hidden){tVis=setTimeout(()=>{if(!document.hidden&&!abrindo)return;if(abrindo)return;if(gravando)paraVideo();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;fechouCam=true}},1500)}
+ else{if(fechouCam&&!abrindo){fechouCam=false;abreCam()}sincHora();fila()}});
+{const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'))}
+(async()=>{ctxUI();carregaConds();try{await abreDB();atualizaThumb();fila();nuvemUI()}catch(e){toast('Armazenamento indisponível: use "Salvar no aparelho"')}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ abreCam();iniciaGPS();sincHora();
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+}
+</script>
+</body>
+</html>

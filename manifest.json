@@ -1,0 +1,16 @@
+{
+  "name": "Câmera Paiva - Registro de campo",
+  "short_name": "Câmera Paiva",
+  "description": "Fotos e vídeos com marca de GPS, data e hora para registrar serviços nos condomínios.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#114722",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
