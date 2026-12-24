@@ -15,7 +15,9 @@
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--verde:#114722;--vidro:#8FB59B;--carvao:#1F2226;--grafite:#494C52;--nevoa:#ECEDEB;--pedra:#8A8D91;--bord:#C97A6E;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
- --tex:repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 8px),linear-gradient(#2B2E33,#17191C)}
+ --ruido:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--nuvem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+ --cimento:var(--ruido),var(--nuvem),linear-gradient(#E8E8E4,#DEDEDA);
+ --tex:var(--ruido),repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 8px),linear-gradient(#2B2E33,#17191C)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.4 "DM Sans",Arial,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -120,6 +122,51 @@ textarea{min-height:70px}
 #pLogin .cnt{display:grid;place-items:center}
 #pLogin .cx{width:100%;max-width:420px}
 @media (orientation:landscape) and (max-height:520px){#app{flex-direction:row}.bar{display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:2px solid var(--verde);padding:10px calc(env(safe-area-inset-right) + 12px) 10px 12px}.ctrl{flex-direction:column-reverse;gap:22px}.modos{flex-direction:column;gap:8px;margin:0 0 14px}}
+/* nome ao passar o mouse */
+[data-tip]{position:relative}
+@media(hover:hover){[data-tip]:hover::before{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:#1F2226;color:#fff;font-size:13px;font-weight:600;letter-spacing:0;padding:6px 10px;border:1px solid rgba(143,181,155,.5);border-left:3px solid var(--verde);z-index:40;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+ .bar [data-tip]:hover::before{top:auto;bottom:calc(100% + 8px)}
+ [data-tip].tl:hover::before{right:auto;left:0}
+ #disp[data-tip]:hover::before{right:auto;left:50%;transform:translateX(-50%)}}
+.ic.tar{width:58px;height:58px;flex-direction:column;gap:1px;font-size:9.5px;font-weight:800;letter-spacing:.12em;border-color:var(--vidro);color:var(--vidro)}
+.ic.tar.on{background:var(--verde);color:#fff;animation:pisca 1.2s infinite}
+@keyframes pisca{50%{box-shadow:0 0 0 4px rgba(143,181,155,.45)}}
+/* folha de cimento queimado nos painéis (padrão Paiva) */
+.pn header::after{content:"";position:absolute;top:0;bottom:0;right:0;width:65%;opacity:.16;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' fill='none' stroke='%238FB59B' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M10 22h8l4-6h14l4 6h8v22H10z'/%3E%3Ccircle cx='29' cy='32' r='6'/%3E%3Cpath d='M100 8c-7 0-12 5-12 12 0 9 12 22 12 22s12-13 12-22c0-7-5-12-12-12z'/%3E%3Ccircle cx='100' cy='20' r='4'/%3E%3Ccircle cx='32' cy='100' r='14'/%3E%3Cpath d='M32 92v8l6 4'/%3E%3Crect x='86' y='84' width='28' height='34' rx='2'/%3E%3Cpath d='M92 100l5 5 10-11'/%3E%3C/svg%3E") 0 0/140px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.pn header>*{position:relative;z-index:1}
+.pn .cnt{margin:clamp(6px,1.6vw,16px);background-color:#E4E4E0;background-image:var(--cimento);color:#2B2E33;outline:1px solid rgba(143,181,155,.35);outline-offset:3px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.cnt .cx{background:#fff;border:1px solid #DCDDDA;position:relative;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.cnt .cx::before{content:"";position:absolute;left:-1px;top:-1px;width:28px;height:3px;background:var(--verde)}
+.cnt .cx h3{color:var(--verde)}
+.cnt label{color:#494C52}
+.cnt input,.cnt select,.cnt textarea{background:#fff;color:#2B2E33;border-color:#B9BBB8}
+.cnt input:focus,.cnt select:focus,.cnt textarea:focus{outline-color:var(--verde);border-color:var(--verde)}
+.cnt select option,.cnt select optgroup{background:#fff;color:#2B2E33}
+.cnt .btn{border-color:#494C52;color:#2B2E33;background:#fff}
+.cnt .btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+.cnt .btn.warn{border-color:#9E3A2F;color:#9E3A2F}
+.cnt .nota{color:#5C6065}
+.cnt .chk label{color:#2B2E33}
+.cnt .pend{color:#6B5420;background:#F4EEDC}
+.cnt .dia{color:var(--verde)}
+.cnt .pri-op button{background:#fff;color:#2B2E33;border-color:#B9BBB8}
+.cnt .pri-op button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.cnt .pri-op button[data-p=Urgente].on{background:#9E3A2F;border-color:#9E3A2F}
+.cnt .ok{color:var(--verde)}.cnt .al{color:#9E3A2F}
+.cnt .tag.tf{color:var(--verde)}
+.cnt a{color:var(--verde)}
+/* assistente */
+#alfLog{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 12px;font-size:15px;line-height:1.45}
+.msg.eu{align-self:flex-end;background:var(--verde);color:#fff;border-radius:4px 4px 0 4px}
+.msg.alf{align-self:flex-start;background:#fff;color:#2B2E33;border:1px solid #DCDDDA;border-left:3px solid var(--verde);border-radius:0 4px 4px 4px}
+.msg.alf b.q{display:block;font-size:11px;letter-spacing:.16em;color:var(--verde);margin-bottom:4px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.sugs button{min-height:38px;padding:0 12px;border:1px solid var(--verde);border-radius:4px;background:#fff;color:var(--verde);font-size:14px;font-weight:600}
+.alfIn{display:flex;gap:8px;padding:10px 12px calc(var(--sb) + 12px);border-top:2px solid var(--verde)}
+.alfIn input{flex:1}
+.alfIn .btn{flex:none}
+.avatar{width:38px;height:38px;border-radius:50%;border:1px solid var(--vidro);display:grid;place-items:center;color:var(--vidro);flex:none;font-weight:800}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -129,11 +176,12 @@ textarea{min-height:70px}
   <canvas id="tela"></canvas>
   <video id="cam" playsinline muted autoplay></video>
   <div class="top">
-   <button class="ic" id="bAj" aria-label="Ajustes"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="3"/><path d="M11 1v3M11 18v3M1 11h3M18 11h3M3.9 3.9l2.1 2.1M16 16l2.1 2.1M3.9 18.1L6 16M16 6l2.1-2.1"/></svg></button>
-   <button class="chip ctx" id="bCtx"><svg width="16" height="16" fill="none" stroke="#8FB59B" stroke-width="2"><path d="M8 1C5 1 3 3.3 3 6c0 4 5 9 5 9s5-5 5-9c0-2.7-2-5-5-5z"/></svg><span id="ctxTxt">Escolher condomínio</span></button>
-   <button class="ic on" id="bMarca" aria-label="Marca d'água ligada" aria-pressed="true" title="Marca d'água"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="18" height="14" rx="2"/><path d="M5 14h8M5 11h5"/></svg></button>
-   <button class="ic" id="bTorch" aria-label="Lanterna"><svg width="22" height="22" fill="currentColor"><path d="M12 1L4 13h6l-1 8 8-12h-6z"/></svg></button>
-   <button class="ic" id="bVira" aria-label="Trocar câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a8 8 0 0114-3l2 2M19 14a8 8 0 01-14 3l-2-2"/><path d="M19 2v5h-5M3 20v-5h5"/></svg></button>
+   <button class="ic tl" id="bAj" aria-label="Ajustes da marca d'água" data-tip="Ajustes da marca d'água e da câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M16 6h3M3 16h3M10 16h9"/><circle cx="14" cy="6" r="2.2"/><circle cx="8" cy="16" r="2.2"/></svg></button>
+   <button class="chip ctx" id="bCtx" title="Condomínio, local e ação do registro"><svg width="16" height="16" fill="none" stroke="#8FB59B" stroke-width="2"><path d="M8 1C5 1 3 3.3 3 6c0 4 5 9 5 9s5-5 5-9c0-2.7-2-5-5-5z"/></svg><span id="ctxTxt">Escolher condomínio</span></button>
+   <button class="ic" id="bAlf" aria-label="Assistente Alfred" data-tip="Alfred: tire dúvidas sobre a câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h16v11H9.5L5 19v-4H3z"/><path d="M9 8.2a2 2 0 113 1.8c-.7.4-1 .8-1 1.6"/><path d="M11 13.2v.1"/></svg></button>
+   <button class="ic on" id="bMarca" aria-label="Marca d'água ligada" aria-pressed="true" data-tip="Marca d'água ligada (toque para desligar)"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="18" height="18" rx="1.5"/><path d="M2 14.5h18M5 17.3h7M15 17.3h2"/><path d="M5 11.5l3.5-4 3 3 2-2 3.5 3"/></svg></button>
+   <button class="ic" id="bTorch" aria-label="Lanterna" data-tip="Lanterna"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2h10v4l-2.5 3.5V20h-5V9.5L6 6z"/><path d="M6 6h10M11 12.5v2.5"/></svg></button>
+   <button class="ic" id="bVira" aria-label="Trocar câmera" data-tip="Trocar câmera (frente / traseira)"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l2-3h6l2 3h4v12H2z"/><path d="M14.5 12a3.5 3.5 0 11-1.2-2.6"/><path d="M14.8 7.8v2.4h-2.4"/></svg></button>
   </div>
   <div class="gps" id="gpsTxt">Buscando GPS…</div>
   <div class="nuvem" id="nuvem"></div>
@@ -146,9 +194,9 @@ textarea{min-height:70px}
  <div class="bar">
   <div class="modos"><button id="mFoto" class="on">FOTO</button><button id="mVid">VÍDEO</button></div>
   <div class="ctrl">
-   <button id="gal" aria-label="Galeria"></button>
-   <button id="disp" aria-label="Fotografar"><i></i></button>
-   <button class="ic" id="bModelo" aria-label="Modelo da marca" style="width:54px;height:54px"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M5 15h10M5 18h6"/></svg></button>
+   <button id="gal" class="tl" aria-label="Galeria" data-tip="Galeria: fotos e vídeos"></button>
+   <button id="disp" aria-label="Fotografar" data-tip="Fotografar"><i></i></button>
+   <button class="ic tar" id="bTarefa" aria-label="Nova tarefa" data-tip="Nova tarefa com a foto ou o vídeo"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="18" rx="1.5"/><path d="M9 3.5V2h6v1.5M12 9v8M8 13h8"/></svg>TAREFA</button>
   </div>
  </div>
 </div>
@@ -217,10 +265,17 @@ textarea{min-height:70px}
    <input id="tTit" maxlength="120" aria-label="O que precisa ser feito" placeholder="Ex.: Trocar lâmpada do hall da torre B">
    <label>Prioridade</label><div class="pri-op" id="tPri"><button data-p="Baixa">Baixa</button><button data-p="Média" class="on">Média</button><button data-p="Alta">Alta</button><button data-p="Urgente">Urgente</button></div>
    <label for="tDesc">Detalhes (opcional)</label><textarea id="tDesc" placeholder="Explique o problema"></textarea>
-   <div class="acts"><button class="gerar" id="bCriaTar" style="flex:1;min-height:56px">Criar tarefa com esta foto</button></div>
+   <div class="acts"><button class="gerar" id="bCriaTar" style="flex:1;min-height:56px">Criar tarefa com esta foto</button><button class="btn" id="bOutraFoto">Usar outra foto ou vídeo</button></div>
    <p class="nota">A foto, o condomínio, o local, o GPS, a data e a hora vão junto para o sistema de tarefas.</p>
   </div>
  </div>
+</section>
+
+<!-- Assistente -->
+<section class="pn" id="pAlf">
+ <header><span class="avatar">A</span><div class="tt"><small>ASSISTENTE VIRTUAL</small><h2>Alfred</h2></div><button data-fecha>Fechar</button></header>
+ <div class="cnt" id="alfCnt"><div id="alfLog"></div></div>
+ <div class="alfIn"><input id="alfQ" maxlength="200" placeholder="Pergunte sobre a câmera" aria-label="Sua pergunta"><button class="btn pri" id="alfOk">Perguntar</button></div>
 </section>
 
 <!-- Ajustes / modelo -->
@@ -344,7 +399,7 @@ async function abreCam(){
  catch(e){abrindo=false;$('avisoT').textContent=e.name==='NotAllowedError'?'A câmera foi bloqueada.':'Não consegui abrir a câmera.';
   $('avisoD').innerHTML=e.name==='NotAllowedError'?'<ol><li>Toque no cadeado ao lado do endereço (ou em Ajustes do navegador).</li><li>Em Permissões, marque Câmera e Localização como Permitir.</li><li>Volte aqui e toque em Tentar de novo.</li></ol>':E(String(e.message||e));$('bTenta').style.display=''}}
 $('bTenta').onclick=abreCam;
-$('bMarca').onclick=()=>{if(gravando){toast('Pare a gravação para mudar a marca');return}marcaOn=!marcaOn;grava('marca',marcaOn);const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'));toast(marcaOn?'Marca d\'água ligada':'Marca d\'água desligada (os dados continuam no registro)')};
+$('bMarca').onclick=()=>{if(gravando){toast('Pare a gravação para mudar a marca');return}marcaOn=!marcaOn;grava('marca',marcaOn);const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'));b.dataset.tip=marcaOn?'Marca d\'água ligada (toque para desligar)':'Marca d\'água desligada (toque para ligar)';toast(marcaOn?'Marca d\'água ligada':'Marca d\'água desligada (os dados continuam no registro)')};
 $('bVira').onclick=()=>{if(gravando)return;face=face==='environment'?'user':'environment';abreCam()};
 $('bTorch').onclick=async()=>{if(!track)return;const c=track.getCapabilities?track.getCapabilities():{};if(!c.torch){toast('Lanterna indisponível nesta câmera');return}
  torch=!torch;try{await track.applyConstraints({advanced:[{torch}]});$('bTorch').classList.toggle('on',torch)}catch(e){toast('Lanterna indisponível')}};
@@ -443,7 +498,7 @@ async function miniatura(src){const c=document.createElement('canvas'),k=240/Mat
 const nome=r=>[(r.cond||'0000'),r.quando.slice(0,10),fHora(new Date(r.quando)).replace(':','h'),r.codigo].join('_')+'.'+(r.tipo==='video'?(/mp4/.test(r.mime)?'mp4':'webm'):'jpg');
 async function guarda(r,blob){r.mime=blob.type;r.tam=blob.size;r.sha256=await hash(blob);r.blob=blob;
  try{await salvaReg(r)}catch(e){toast('Sem espaço para guardar no app. Salve no aparelho.');baixa(r);return}
- $('gal').style.backgroundImage='url('+r.thumb+')';baixa(r);mostraPos(r);fila()}
+ $('gal').style.backgroundImage='url('+r.thumb+')';baixa(r);mostraPos(r);fila();if(modoTar){modoTar=false;$('bTarefa').classList.remove('on');abreTarefa(r)}}
 function baixa(r){const u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=nome(r);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
 /* ---------- foto ---------- */
@@ -474,14 +529,14 @@ async function iniciaVideo(){
  if('wakeLock' in navigator)navigator.wakeLock.request('screen').catch(()=>{})}
 function paraVideo(){if(!rec)return;gravando=false;clearInterval(timerRec);$('disp').classList.remove('gravando');$('recTxt').classList.remove('show');try{rec.stop()}catch(e){}}
 $('disp').onclick=()=>{if(modo==='foto')foto();else if(gravando)paraVideo();else iniciaVideo()};
-const setModo=m=>{if(gravando)return;modo=m;$('mFoto').classList.toggle('on',m==='foto');$('mVid').classList.toggle('on',m==='video');$('disp').classList.toggle('vid',m==='video');$('disp').setAttribute('aria-label',m==='foto'?'Fotografar':'Gravar')};
+const setModo=m=>{if(gravando)return;modo=m;$('mFoto').classList.toggle('on',m==='foto');$('mVid').classList.toggle('on',m==='video');$('disp').classList.toggle('vid',m==='video');$('disp').setAttribute('aria-label',m==='foto'?'Fotografar':'Gravar');$('disp').dataset.tip=m==='foto'?'Fotografar':'Gravar vídeo (toque de novo para parar)'};
 $('mFoto').onclick=()=>setModo('foto');$('mVid').onclick=()=>setModo('video');
 document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='AudioVolumeUp'||e.key==='VolumeUp')&&!document.querySelector('.pn.show')){e.preventDefault();$('disp').click()}});
 
 /* ---------- gerar tarefa (elo com o sistema de tarefas) ---------- */
 // Endereço do sistema de tarefas: preenchido quando ele existir. Contrato em INTEGRACAO-TAREFAS.md
-const TAREFAS_URL='';
-let posT=null,regTar=null,priTar='Média';
+const TAREFAS_URL=window.TAREFAS_URL||'';
+let modoTar=false,posT=null,regTar=null,priTar='Média';
 const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.indexOf(t)>=0; // telas liberadas na Central
 function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa');$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
 $('posX').onclick=()=>$('pos').classList.remove('show');
@@ -492,6 +547,7 @@ function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(p
  [...$('tPri').children].forEach(b=>b.classList.toggle('on',b.dataset.p===priTar));
  $('bCriaTar').disabled=false;abre('pTar');setTimeout(()=>$('tTit').focus(),200)}
 $('bGerar').onclick=()=>{if(regTar)abreTarefa(regTar)};
+$('bOutraFoto').onclick=()=>{$('pTar').classList.remove('show');$('pVer').classList.remove('show');modoTar=true;$('bTarefa').classList.add('on');toast('Tire a foto ou grave o vídeo: ele vai direto para a nova tarefa')};
 $('tPri').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;priTar=b.dataset.p;[...$('tPri').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('bCriaTar').onclick=async()=>{const r=regTar;if(!r)return;const tit=$('tTit').value.trim();if(!tit){toast('Escreva o que precisa ser feito');$('tTit').focus();return}
  $('bCriaTar').disabled=true;const agoraD=agora();
@@ -501,14 +557,51 @@ $('bCriaTar').onclick=async()=>{const r=regTar;if(!r)return;const tit=$('tTit').
   local_gps:r.lat!=null?{lat:r.lat,lon:r.lon,precisao:r.precisao}:null,
   torre:r.torre||'',andar:r.andar||'',envio:SERVIDOR_URL&&TOKEN?'pendente':'local',
   anexos:[{midiaId:r.id,tipo:r.tipo,codigo:r.codigo,quando:r.quando,sha256:r.sha256,arquivo:nome(r),marca:r.marca!==false,drive_url:r.drive_url||''}]};
- try{await salvaTar(t);const full=await pegaReg(r.id);if(full){full.tarefaId=t.id;await salvaReg(full)}}catch(e){toast('Não consegui guardar a tarefa');$('bCriaTar').disabled=false;return}
+ try{await salvaTar(t);r.tarefaId=t.id;const full=await pegaReg(r.id);if(full){full.tarefaId=t.id;await salvaReg(full)}}catch(e){toast('Não consegui guardar a tarefa');$('bCriaTar').disabled=false;return}
  $('pTar').classList.remove('show');$('pVer').classList.remove('show');
  fila();if(TAREFAS_URL){location.href=TAREFAS_URL+'#nova-da-camera-'+t.id}else toast(t.envio==='pendente'?'Tarefa criada com a foto. Enviando para a planilha de tarefas.':'Tarefa criada com a foto (guardada neste aparelho).')};
+
+/* ---------- assistente Alfred (respostas sobre o sistema, sem internet) ---------- */
+const ALF=[
+ {k:'foto fotograf tirar bater registr',t:'Como tirar foto',r:'Aponte a câmera e toque no <b>botão redondo branco</b>. A foto sai com a marca d\'água, é baixada no aparelho e enviada ao Drive da Paiva.'},
+ {k:'video grav film',t:'Como gravar vídeo',r:'Toque em <b>VÍDEO</b>, acima do botão redondo, e depois no botão vermelho para começar. Toque de novo para parar. Vídeos acima de 45 MB ficam só no aparelho e não vão ao Drive.'},
+ {k:'marca dagua carimbo deslig ligar informac',t:'Ligar ou desligar a marca d\'água',r:'Use o botão com o <b>quadro e a faixa embaixo</b>, no topo da tela. Verde = ligada. Mesmo desligada, GPS, data, hora e local continuam guardados no registro. A escolha vale até você mudar de novo.'},
+ {k:'modelo posic tamanho campo linha rodape fonte letra',t:'Mudar modelo e tamanho da marca',r:'Toque no botão de <b>Ajustes</b> (canto superior esquerdo). Lá você escolhe o modelo, a posição, o tamanho e quais informações aparecem, com prévia ao vivo.'},
+ {k:'local torre andar hall acao servic observ etapa',t:'Escolher local, torre e andar',r:'Toque na <b>barra com o pino</b>, no topo. Escolha o local; a torre aparece quando o local pede, e o andar só para Hall de torre e Escadas. Se o local não estiver na lista, use <b>Outro local</b> e digite.'},
+ {k:'condomin implant trocar escolher',t:'Trocar de condomínio',r:'Master e operacionais escolhem o condomínio na barra com o pino e podem incluir um <b>condomínio em implantação</b>. Os demais usuários ficam presos ao condomínio liberado na Central de cadastros e permissões.'},
+ {k:'tarefa chamado ordem pedido gerar criar problema',t:'Criar uma tarefa',r:'Toque em <b>TAREFA</b> (canto inferior direito) e tire a foto ou grave o vídeo: ele vai direto para a nova tarefa. Também dá para usar <b>Gerar tarefa</b> logo depois da foto ou abrir uma foto na galeria.'},
+ {k:'drive onde ficam salva pasta galeria baix download guard arquivo',t:'Onde ficam as fotos',r:'Cada arquivo é <b>baixado no aparelho</b> (pasta Downloads) e <b>enviado ao Drive</b>: CÂMERA PAIVA - REGISTROS › código e nome do condomínio › mês. Na galeria do app, ponto verde = já está no Drive; ponto ocre = esperando envio.'},
+ {k:'internet offline sinal fila envi wifi dados',t:'Sem internet',r:'Pode fotografar normalmente. O arquivo fica na fila e é enviado sozinho quando a internet voltar. Não apague o arquivo enquanto o ponto estiver ocre.'},
+ {k:'gps localiz endereco precis fora longe coorden',t:'GPS e endereço',r:'O GPS vem do próprio aparelho: deixe a <b>Localização</b> ligada. O ± mostra a precisão em metros; ao ar livre ela melhora. Se você estiver longe do condomínio escolhido, o app avisa.'},
+ {k:'camera permiss bloque permit preta abre acesso negad',t:'Câmera bloqueada',r:'<b>Android (Chrome):</b> toque no cadeado ao lado do endereço › Permissões › Câmera e Local = Permitir.<br><b>iPhone:</b> Ajustes › Apps › Safari › Câmera e Localização = Permitir.<br>Na primeira vez, escolha <b>Permitir</b> (não "Somente desta vez").'},
+ {k:'frontal traseir trocar virar selfie',t:'Trocar câmera',r:'Use o botão da <b>câmera com a seta</b>, no topo, para alternar entre a câmera traseira e a frontal.'},
+ {k:'lantern flash luz escur',t:'Lanterna',r:'Toque no botão da <b>lanterna</b>, no topo. Alguns aparelhos não liberam a lanterna pelo navegador; nesse caso o app avisa.'},
+ {k:'zoom aproxim',t:'Zoom',r:'Quando a câmera permite, aparecem botões de zoom logo acima da barra de baixo.'},
+ {k:'login pin senha entrar esquec usuario sair acesso',t:'Login e PIN',r:'Entre com o <b>e-mail</b> e o <b>PIN</b> que a Paiva cadastrou na Central de cadastros e permissões. Esqueceu o PIN? Peça um novo à equipe Paiva. Para sair do aparelho: Ajustes › Sair deste aparelho.'},
+ {k:'apag exclu delet compartilh whatsapp mandar',t:'Apagar ou compartilhar',r:'Abra a foto na <b>galeria</b>. Use <b>Enviar</b> para compartilhar (WhatsApp, e-mail) ou <b>Apagar daqui</b>. O app só deixa apagar depois que o arquivo chegou ao Drive.'},
+ {k:'codigo pc verific autentic hora conferid fraude',t:'Código e hora conferida',r:'Cada registro recebe um <b>código único</b> (PC-XXXX-XXXX) e uma impressão digital do arquivo. A hora é conferida pela internet; se o relógio do aparelho estiver errado, o registro mostra.'},
+ {k:'instal tela inicial icone aplicativ app atalho',t:'Instalar como aplicativo',r:'<b>Android:</b> menu ⋮ do Chrome › Adicionar à tela inicial.<br><b>iPhone:</b> Safari › Compartilhar › Adicionar à Tela de Início.<br>Depois é só abrir pelo ícone, como um aplicativo.'},
+ {k:'nome funcao responsav errad',t:'Meu nome está errado',r:'O nome e a função na marca vêm do seu cadastro na <b>Central de cadastros e permissões</b>. Peça a correção à equipe Paiva; não é possível editar pelo app.'}
+];
+const semAc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+function alfResponde(q){const n=semAc(q);if(/^\s*(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n)&&n.trim().split(/\s+/).length<4)return{t:'Olá',r:'Olá! Sou o Alfred, assistente da Paiva. Pergunte sobre fotos, vídeos, marca d\'água, tarefas ou onde ficam os arquivos.'};
+ let best=null,sc=0;for(const f of ALF){let x=0;for(const k of f.k.split(' '))if(n.includes(k))x+=k.length>4?2:1;if(x>sc){sc=x;best=f}}
+ return sc?best:{t:'Ainda não sei',r:'Ainda não sei responder isso. Escolha um dos assuntos abaixo ou fale com a equipe Paiva.',sug:1}}
+function alfMsg(html,quem){const d=document.createElement('div');d.className='msg '+quem;d.innerHTML=html;$('alfLog').appendChild(d);$('alfCnt').scrollTop=1e6;return d}
+function alfSugs(){const w=document.createElement('div');w.className='sugs';w.innerHTML=['Como tirar foto','Criar uma tarefa','Onde ficam as fotos','Escolher local, torre e andar','Ligar ou desligar a marca d\'água','Câmera bloqueada','Sem internet','Instalar como aplicativo'].map(t=>'<button data-sug="'+E(t)+'">'+E(t)+'</button>').join('');$('alfLog').appendChild(w);$('alfCnt').scrollTop=1e6}
+function alfPergunta(q){q=String(q||'').trim();if(!q)return;alfMsg(E(q),'eu');const a=alfResponde(q);setTimeout(()=>{alfMsg('<b class="q">'+E(a.t.toUpperCase())+'</b>'+a.r,'alf');if(a.sug)alfSugs()},250)}
+function alfAbre(){if(!$('alfLog').children.length){alfMsg('<b class="q">ALFRED</b>Olá'+(USER&&USER.nome?', '+E(String(USER.nome).split(' ')[0]):'')+'! Sou o Alfred, assistente da Paiva. Pergunte o que quiser sobre a câmera ou toque em um assunto:','alf');alfSugs()}abre('pAlf');setTimeout(()=>$('alfQ').focus(),250)}
+$('alfOk').onclick=()=>{alfPergunta($('alfQ').value);$('alfQ').value=''};
+$('alfQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('alfOk').click()}};
+$('alfLog').onclick=e=>{const b=e.target.closest('[data-sug]');if(b)alfPergunta(b.dataset.sug)};
 
 /* ---------- painéis ---------- */
 const abre=id=>{$(id).classList.add('show')};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fecha]');if(f){f.closest('.pn').classList.remove('show');if(f.closest('#pVer'))$('verM').innerHTML=''}});
-$('bCtx').onclick=()=>{ctxForm();abre('pCtx')};$('bAj').onclick=()=>{ajUI();abre('pAj')};$('bModelo').onclick=()=>{const o=['rodape','completo','minimo'];AJ.modelo=o[(o.indexOf(AJ.modelo)+1)%3];grava('ajustes',AJ);sujo=true;toast('Modelo: '+{rodape:'duas linhas na base',completo:'quadro sobre a imagem',minimo:'uma linha'}[AJ.modelo])};
+$('bCtx').onclick=()=>{ctxForm();abre('pCtx')};$('bAj').onclick=()=>{ajUI();abre('pAj')};$('bTarefa').onclick=()=>{if(!pode('Gerar tarefa')){toast('Gerar tarefa não está liberado para o seu usuário');return}
+ if(!modoTar&&regTar&&!regTar.tarefaId&&Date.now()-new Date(regTar.quando).getTime()<10*60e3){abreTarefa(regTar);return}
+ modoTar=!modoTar;$('bTarefa').classList.toggle('on',modoTar);toast(modoTar?'Agora tire a foto ou grave o vídeo: ele vai direto para a nova tarefa':'Nova tarefa cancelada')};
+$('bAlf').onclick=()=>{alfAbre()};
 $('gal').onclick=()=>{if(!pode('Galeria')){toast('Galeria não liberada para o seu usuário');return}galeria();abre('pGal')};
 
 /* contexto: condomínio → local padrão → torre → andar (bases da Base mestre) */
