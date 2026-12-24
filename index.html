@@ -233,11 +233,6 @@ textarea{min-height:70px}
    <div class="acts"><button class="btn" id="bSair">Sair deste aparelho</button></div>
   </div>
   <div class="cx">
-   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1.5" y="4" width="10" height="9" rx="1"/><path d="M11.5 7l3-2v7l-3-2"/></svg>CÂMERA SEMPRE LIBERADA</h3>
-   <p id="permTxt" style="margin:8px 0 0;font-weight:700"></p>
-   <p class="nota" style="margin-top:4px"><b>Android (Chrome):</b> na primeira vez, toque em <b>Permitir</b> (não em "Somente desta vez"). Para conferir: cadeado ao lado do endereço › Permissões › Câmera e Local = Permitir.<br><b>iPhone (Safari):</b> Ajustes do iPhone › Apps › Safari › Câmera = Permitir e Localização = Permitir. Instalar na tela de início (Compartilhar › Adicionar à Tela de Início) evita novos pedidos.<br>Quem guarda essa autorização é o navegador do celular; o app só consegue usar a câmera depois que ela for permitida ali.</p>
-  </div>
-  <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M4 10h6M4 7.5h4"/></svg>PRÉVIA AO VIVO</h3>
    <canvas id="prevAj" style="width:100%;max-height:42vh;object-fit:contain;background:#000;display:block;margin-top:8px"></canvas>
    <label>Modelo</label><div class="chk" id="mods"></div>
@@ -606,7 +601,7 @@ async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{c
 /* ajustes */
 const MODS=[['rodape','Duas linhas na base (padrão)'],['completo','Quadro sobre a imagem'],['minimo','Uma linha sobre a imagem']];
 const CAMPOS=[['hora','Hora'],['data','Data'],['dia','Dia da semana'],['cond','Condomínio'],['end','Endereço'],['local','Local'],['gps','Coordenadas'],['precisao','Precisão e altitude'],['tipo','Tipo'],['obs','Observação'],['resp','Responsável'],['codigo','Código de verificação'],['logo','Nome Paiva']];
-async function permUI(){const e=$('permTxt');let st='';try{st=(await navigator.permissions.query({name:'camera'})).state}catch(x){}
+async function permUI(){const e=$('permTxt');if(!e)return;let st='';try{st=(await navigator.permissions.query({name:'camera'})).state}catch(x){}
  e.textContent=st==='granted'?'Câmera liberada para sempre neste aparelho.':st==='denied'?'Câmera bloqueada neste navegador: siga os passos abaixo.':'O navegador ainda pode perguntar. Na próxima vez, escolha Permitir.';e.className=st==='granted'?'ok':st==='denied'?'al':''}
 function ajUI(){permUI();$('mods').innerHTML=MODS.map(m=>'<label><input type="radio" name="mod" value="'+m[0]+'"'+(AJ.modelo===m[0]?' checked':'')+'>'+m[1]+'</label>').join('');
  $('campos').innerHTML=CAMPOS.map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(AJ.campos[c[0]]?' checked':'')+'>'+c[1]+'</label>').join('');
