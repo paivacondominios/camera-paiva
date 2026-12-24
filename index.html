@@ -123,6 +123,7 @@ textarea{min-height:70px}
 #pLogin .cx{width:100%;max-width:420px}
 @media (orientation:landscape) and (max-height:520px){#app{flex-direction:row}.bar{display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:2px solid var(--verde);padding:10px calc(env(safe-area-inset-right) + 12px) 10px 12px}.ctrl{flex-direction:column-reverse;gap:22px}.modos{flex-direction:column;gap:8px;margin:0 0 14px}}
 /* nome ao passar o mouse */
+[hidden]{display:none!important}
 [data-tip]{position:relative}
 @media(hover:hover){[data-tip]:hover::before{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:#1F2226;color:#fff;font-size:13px;font-weight:600;letter-spacing:0;padding:6px 10px;border:1px solid rgba(143,181,155,.5);border-left:3px solid var(--verde);z-index:40;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
  .bar [data-tip]:hover::before{top:auto;bottom:calc(100% + 8px)}
@@ -374,7 +375,11 @@ async function buscaEnd(){if(!POS||endBusy||!navigator.onLine)return;
    const txt=[rua,a.suburb||a.neighbourhood||a.quarter,(a.city||a.town||a.village||a.municipality)+(a['ISO3166-2-lvl4']?' - '+a['ISO3166-2-lvl4'].split('-')[1]:'')].filter(x=>x&&x!=='undefined').join(' · ');
    ENDR={txt:txt||j.display_name||'',lat:POS.lat,lon:POS.lon,t:Date.now()};sujo=true}}catch(e){}
  setTimeout(()=>endBusy=false,1500)}
-function autoCond(){if(!POS)return;let best=null;
+/* aberta pelo sistema de tarefas: ?tarefa=ID&cod=0016&titulo=TEXTO */
+const TAREFA_EXT=(()=>{try{const q=new URLSearchParams(location.search),id=(q.get('tarefa')||'').trim().slice(0,80);if(!id)return null;return{id,cod:String(q.get('cod')||'').replace(/\D/g,'').slice(0,6),titulo:(q.get('titulo')||'').trim().slice(0,140)}}catch(e){return null}})();
+function tarefaCond(){if(!TAREFA_EXT||!TAREFA_EXT.cod)return;const k=Object.keys(CONDS).find(c=>c===TAREFA_EXT.cod||c===TAREFA_EXT.cod.padStart(4,'0'));
+ if(k){if(CTX.cond!==k){CTX.cond=k;CTX.manual=true;grava('ctx',CTX);ctxUI()}}else if(Object.keys(CONDS).length&&!TAREFA_EXT.bloq){TAREFA_EXT.bloq=true;const b=$('tarExt');if(b){b.textContent='Tarefa de outro condomínio ('+TAREFA_EXT.cod+'): fotos não serão ligadas a ela';b.style.background='rgba(158,58,47,.92)'}toast('O condomínio '+TAREFA_EXT.cod+' desta tarefa não está liberado para o seu usuário')}}
+function autoCond(){if(!POS||TAREFA_EXT)return;let best=null;
  for(const c of Object.values(CONDS)){if(!c.gps)continue;const d=dist(POS,c.gps);if(d<=(c.raio||200)&&(!best||d<best.d))best={c,d}}
  if(best&&CTX.cond!==best.c.cod&&(!CTX.manual||!ehOp())){CTX.cond=best.c.cod;grava('ctx',CTX);ctxUI();toast('Condomínio detectado: '+best.c.nome)}}
 
@@ -496,7 +501,7 @@ function meta(dt,codigo,tipo){const cond=CONDS[CTX.cond];
 async function miniatura(src){const c=document.createElement('canvas'),k=240/Math.max(src.width||src.videoWidth,src.height||src.videoHeight);
  c.width=Math.round((src.width||src.videoWidth)*k);c.height=Math.round((src.height||src.videoHeight)*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
 const nome=r=>[(r.cond||'0000'),r.quando.slice(0,10),fHora(new Date(r.quando)).replace(':','h'),r.codigo].join('_')+'.'+(r.tipo==='video'?(/mp4/.test(r.mime)?'mp4':'webm'):'jpg');
-async function guarda(r,blob){r.mime=blob.type;r.tam=blob.size;r.sha256=await hash(blob);r.blob=blob;
+async function guarda(r,blob){if(TAREFA_EXT&&!TAREFA_EXT.bloq&&!r.tarefaId&&(!TAREFA_EXT.cod||r.cond===CTX.cond&&String(r.cond).padStart(4,'0')===TAREFA_EXT.cod.padStart(4,'0')))r.tarefaId=TAREFA_EXT.id;r.mime=blob.type;r.tam=blob.size;r.sha256=await hash(blob);r.blob=blob;
  try{await salvaReg(r)}catch(e){toast('Sem espaço para guardar no app. Salve no aparelho.');baixa(r);return}
  $('gal').style.backgroundImage='url('+r.thumb+')';baixa(r);mostraPos(r);fila();if(modoTar){modoTar=false;$('bTarefa').classList.remove('on');abreTarefa(r)}}
 function baixa(r){const u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=nome(r);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -538,7 +543,7 @@ document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='AudioVolumeUp'
 const TAREFAS_URL=window.TAREFAS_URL||'';
 let modoTar=false,posT=null,regTar=null,priTar='Média';
 const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.indexOf(t)>=0; // telas liberadas na Central
-function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa');$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
+function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREFA_EXT;$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
 $('posX').onclick=()=>$('pos').classList.remove('show');
 function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(posT);
  $('tFoto').src=r.thumb;const d=new Date(r.quando);
@@ -658,7 +663,7 @@ async function api(acao,dados){const r=await fetch(SERVIDOR_URL,{method:'POST',h
  if(!r.ok)throw new Error('servidor '+r.status);const j=await r.json();if(j.erro==='login_expirado'){TOKEN='';grava('token','');pedeLogin('Seu acesso expirou. Entre de novo.');throw new Error('login')}return j}
 function aplicaCfg(cfg){if(!cfg)return;CFG=cfg;grava('cfg',CFG);const o={};
  for(const c of cfg.condominios||[])o[c.cod]={cod:c.cod,nome:c.nome,end:c.end||'',gps:Array.isArray(c.gps)&&isFinite(c.gps[0])?{lat:+c.gps[0],lon:+c.gps[1]}:(c.gps&&isFinite(c.gps.lat)?{lat:+c.gps.lat,lon:+c.gps.lon}:null),raio:+c.raio||200};
- CONDS=o;grava('conds',CONDS);const ks=Object.keys(CONDS);if(ks.length===1)CTX.cond=ks[0];if(!CONDS[CTX.cond])CTX.cond='';grava('ctx',CTX);ctxUI();autoCond()}
+ CONDS=o;grava('conds',CONDS);const ks=Object.keys(CONDS);if(ks.length===1)CTX.cond=ks[0];if(!CONDS[CTX.cond])CTX.cond='';grava('ctx',CTX);ctxUI();tarefaCond();autoCond()}
 function pedeLogin(msg){$('lMsg').textContent=msg||'Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.';abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
 $('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin').value.trim();if(!email||!pin){$('lMsg').textContent='Informe e-mail e PIN.';return}
  $('bEntrar').disabled=true;$('lMsg').textContent='Conferindo…';
@@ -741,7 +746,9 @@ document.addEventListener('visibilitychange',()=>{clearTimeout(tVis);
  if(document.hidden){tVis=setTimeout(()=>{if(!document.hidden&&!abrindo)return;if(abrindo)return;if(gravando)paraVideo();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;fechouCam=true}},1500)}
  else{if(fechouCam&&!abrindo){fechouCam=false;abreCam()}sincHora();fila()}});
 {const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'))}
-(async()=>{ctxUI();carregaConds();try{await abreDB();atualizaThumb();fila();nuvemUI()}catch(e){toast('Armazenamento indisponível: use "Salvar no aparelho"')}
+if(TAREFA_EXT){const b=document.createElement('div');b.id='tarExt';b.setAttribute('role','status');b.style.cssText='position:absolute;left:10px;right:10px;bottom:62px;z-index:3;background:rgba(17,71,34,.92);border:1px solid var(--vidro);border-left:4px solid var(--vidro);padding:7px 12px;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+ b.textContent='Foto para a tarefa: '+(TAREFA_EXT.titulo||TAREFA_EXT.id);b.title=b.textContent;$('vista').appendChild(b);$('bTarefa').hidden=true}
+(async()=>{ctxUI();tarefaCond();carregaConds();try{await abreDB();atualizaThumb();fila();nuvemUI()}catch(e){toast('Armazenamento indisponível: use "Salvar no aparelho"')}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  abreCam();iniciaGPS();sincHora();
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
