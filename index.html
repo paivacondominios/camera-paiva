@@ -208,10 +208,14 @@ textarea{min-height:70px}
  <div class="cnt">
   <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>SEU ACESSO</h3>
-   <label for="lEmail">E-mail cadastrado na Central</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
+   <div id="lNomeBox" hidden><label for="lNome">Seu nome</label><input id="lNome" autocomplete="name" maxlength="60" placeholder="Nome e sobrenome">
+   <label for="lFunc">Sua função</label><input id="lFunc" maxlength="40" placeholder="Ex.: zelador, supervisor" list="lFuncs"><datalist id="lFuncs"><option>Zelador</option><option>Assistente</option><option>Supervisor</option><option>Equipe Paiva</option></datalist>
+   <div class="acts"><button class="btn pri" id="bNome" style="flex:1;min-height:54px;font-size:17px">Começar</button></div>
+   <p class="nota">Seu nome sai na marca d'água de cada foto e vídeo como responsável. Fica guardado neste aparelho.</p></div>
+   <div id="lPinBox"><label for="lEmail">E-mail cadastrado na Central</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
    <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números">
    <div class="acts"><button class="btn pri" id="bEntrar" style="flex:1;min-height:54px;font-size:17px">Entrar</button></div>
-   <p class="nota" id="lMsg">Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.</p>
+   <p class="nota" id="lMsg">Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.</p></div>
   </div>
  </div>
 </section>
@@ -285,7 +289,7 @@ textarea{min-height:70px}
  <div class="cnt">
   <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>RESPONSÁVEL NA MARCA</h3>
-   <p id="aUser" style="margin:8px 0 0;font-weight:700"></p><p class="nota" style="margin-top:2px">Vem do seu usuário na Central de cadastros e permissões. Não é editável aqui.</p>
+   <p id="aUser" style="margin:8px 0 0;font-weight:700"></p><p class="nota" style="margin-top:2px" id="aUserNota">Vem do seu usuário na Central de cadastros e permissões. Não é editável aqui.</p>
    <div class="acts"><button class="btn" id="bSair">Sair deste aparelho</button></div>
   </div>
   <div class="cx">
@@ -671,8 +675,12 @@ $('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin'
   TOKEN=j.token;grava('token',TOKEN);USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
  catch(e){$('lMsg').textContent=navigator.onLine?'Não consegui falar com o servidor. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.'}
  finally{$('bEntrar').disabled=false}};
+function pedeNome(msg){$('lNomeBox').hidden=false;$('lPinBox').hidden=true;$('pLogin').querySelector('h2').textContent='Quem está usando?';$('lNome').value=USER&&USER.nome||'';$('lFunc').value=USER&&USER.funcao||'';abre('pLogin');setTimeout(()=>$('lNome').focus(),200);if(msg)toast(msg)}
+$('bNome').onclick=()=>{const n=$('lNome').value.trim().replace(/\s+/g,' '),f=$('lFunc').value.trim();if(n.length<3||!/\s/.test(n)){toast('Informe nome e sobrenome');$('lNome').focus();return}
+ USER={id:'local:'+n.toLowerCase(),nome:n,funcao:f,operacional:true,local:true};grava('usuario',USER);$('pLogin').classList.remove('show');ctxUI();toast('Olá, '+n.split(' ')[0])};
+$('lFunc').addEventListener('keydown',e=>{if(e.key==='Enter')$('bNome').click()});
 $('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});
-$('bSair').onclick=()=>{const b=$('bSair');if(b.textContent!=='Confirmar saída'){b.textContent='Confirmar saída';setTimeout(()=>b.textContent='Sair deste aparelho',4000);return}
+$('bSair').onclick=()=>{const b=$('bSair');if(!SERVIDOR_URL){$('pAj').classList.remove('show');pedeNome();return}if(b.textContent!=='Confirmar saída'){b.textContent='Confirmar saída';setTimeout(()=>b.textContent='Sair deste aparelho',4000);return}
  TOKEN='';USER=null;grava('token','');grava('usuario',null);$('pAj').classList.remove('show');pedeLogin('Você saiu. Fotos que ainda estavam na fila continuam guardadas e sobem quando alguém entrar.')};
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 let filaBusy=false;
@@ -692,6 +700,7 @@ async function nuvemUI(){if(!SERVIDOR_URL||!DB){$('nuvem').classList.remove('sho
 addEventListener('online',fila);addEventListener('offline',nuvemUI);setInterval(fila,60000);
 /* sem servidor: lista de condomínios do arquivo condominios.json (modo teste) */
 async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{const j=await api('config',{});if(j.ok){USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config)}}catch(e){}}else if(!TOKEN)pedeLogin();return}
+ if(!USER||!USER.nome)pedeNome();
  try{const r=await fetch('condominios.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
   const cfg={condominios:(Array.isArray(j)?j:(j.condominios||[])).filter(c=>c&&/^\d{4}$/.test(String(c.cod))&&c.nome&&(!c.sit||/ativ/i.test(c.sit))).map(c=>({cod:String(c.cod),nome:String(c.nome),end:String(c.end||''),gps:c.gps||null,raio:+c.raio||200})),torres:j.torres||[],locais:j.locais||[]};
   if(USER&&Array.isArray(USER.condominios)&&USER.condominios.length&&USER.condominios.indexOf('*')<0)cfg.condominios=cfg.condominios.filter(c=>USER.condominios.indexOf(c.cod)>=0);
@@ -703,7 +712,7 @@ async function permUI(){const e=$('permTxt');if(!e)return;let st='';try{st=(awai
  e.textContent=st==='granted'?'Câmera liberada para sempre neste aparelho.':st==='denied'?'Câmera bloqueada neste navegador: siga os passos abaixo.':'O navegador ainda pode perguntar. Na próxima vez, escolha Permitir.';e.className=st==='granted'?'ok':st==='denied'?'al':''}
 function ajUI(){permUI();$('mods').innerHTML=MODS.map(m=>'<label><input type="radio" name="mod" value="'+m[0]+'"'+(AJ.modelo===m[0]?' checked':'')+'>'+m[1]+'</label>').join('');
  $('campos').innerHTML=CAMPOS.map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(AJ.campos[c[0]]?' checked':'')+'>'+c[1]+'</label>').join('');
- $('aUser').textContent=USER&&USER.nome?USER.nome+(USER.funcao?' · '+USER.funcao:''):'Usuário não identificado';$('aPos').value=AJ.pos;$('aTam').value=String(AJ.tam);$('aQual').value=String(AJ.qual);$('aSom').checked=AJ.som;
+ $('aUser').textContent=USER&&USER.nome?USER.nome+(USER.funcao?' · '+USER.funcao:''):'Usuário não identificado';$('aUserNota').textContent=SERVIDOR_URL?'Vem do seu usuário na Central de cadastros e permissões. Não é editável aqui.':'Nome digitado neste aparelho. Para trocar, toque em Trocar usuário.';$('bSair').textContent=SERVIDOR_URL?'Sair deste aparelho':'Trocar usuário';$('aPos').value=AJ.pos;$('aTam').value=String(AJ.tam);$('aQual').value=String(AJ.qual);$('aSom').checked=AJ.som;
  $('sobre').textContent='Hora '+(horaRede?'conferida pela internet'+(offset?' (relógio do aparelho difere '+Math.round(offset/1000)+' s)':''):'do aparelho (sem conferência pela internet)')+'. '+(SERVIDOR_URL?(TOKEN?'Conectado ao servidor da Paiva.':'Sem login no servidor.'):'Modo teste: sem envio ao Drive.')}
 $('pAj').addEventListener('input',e=>{const t=e.target;if(t.name==='mod')AJ.modelo=t.value;else if(t.dataset.c)AJ.campos[t.dataset.c]=t.checked?1:0;
  else if(t.id==='aPos'){AJ.pos=t.value;if(!marcaOn)toast('A marca está desligada: ligue para ver a posição')}else if(t.id==='aTam')AJ.tam=+t.value;else if(t.id==='aSom')AJ.som=t.checked;
