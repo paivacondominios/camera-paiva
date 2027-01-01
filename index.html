@@ -496,8 +496,8 @@ select option,select optgroup{background:#15191B}
   <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 2v8M5 7l3 3 3-3M2 12v2h12v-2"/></svg>ARQUIVOS</h3>
    <label for="aQual">Qualidade</label><select id="aQual"><option value="720">720p (arquivos menores)</option><option value="1080" selected>1080p</option><option value="1440">Máxima disponível</option></select>
-   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label><label><input type="checkbox" id="aBaixa">Baixar sempre no aparelho (aparece o aviso de download)</label></div>
-   <p class="nota">Toda foto e todo vídeo vão sozinhos para o Drive da Paiva (pasta 0000 - BASE DE DADOS - FOTOS CAMERA › condomínio › mês) e ficam guardados na galeria do app. Para pôr na galeria do celular, toque em <b>Galeria</b> depois da foto. Sem internet, o envio espera na fila.</p>
+   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label><label><input type="checkbox" id="aBaixa">Salvar sempre na galeria do celular (no Android aparece o aviso de download)</label></div>
+   <p class="nota">Toda foto e todo vídeo vão sozinhos para o Drive da Paiva (pasta 0000 - BASE DE DADOS - FOTOS CAMERA › condomínio › mês) e ficam guardados na galeria do app. No Android a foto também vai sozinha para a galeria do celular (álbum Download). No iPhone, toque em <b>Galeria</b> depois da foto e em Salvar imagem. Sem internet, o envio espera na fila.</p>
    <p class="nota" id="sobre"></p>
   </div>
  </div>
@@ -582,6 +582,7 @@ function autoCond(){if(!POS||TAREFA_EXT)return;let best=null;
 const v=$('cam'),tela=$('tela'),tx=tela.getContext('2d');
 let stream=null,face='environment',track=null,torch=false,espelho=false;
 const ehCel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const ehAndroid=/Android/i.test(navigator.userAgent),BAIXA_PAD=ehAndroid; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
 let abrindo=false;
 async function abreCam(){
  if(abrindo)return;
@@ -701,7 +702,7 @@ async function miniatura(src){const c=document.createElement('canvas'),k=240/Mat
 const nome=r=>[(r.cond||'0000'),r.quando.slice(0,10),fHora(new Date(r.quando)).replace(':','h'),r.codigo].join('_')+'.'+(r.tipo==='video'?(/mp4/.test(r.mime)?'mp4':'webm'):'jpg');
 async function guarda(r,blob){if(TAREFA_EXT&&!TAREFA_EXT.bloq&&!r.tarefaId&&(!TAREFA_EXT.cod||r.cond===CTX.cond&&String(r.cond).padStart(4,'0')===TAREFA_EXT.cod.padStart(4,'0')))r.tarefaId=TAREFA_EXT.id;r.mime=blob.type;r.tam=blob.size;r.sha256=await hash(blob);r.blob=blob;
  try{await salvaReg(r)}catch(e){toast('Sem espaço para guardar no app. Salve no aparelho.');baixa(r);return}
- $('gal').style.backgroundImage='url('+r.thumb+')';if(ler('baixaAuto',false))baixa(r);mostraPos(r);fila();if(modoTar){modoTar=false;$('bTarefa').classList.remove('on');abreTarefa(r)}}
+ $('gal').style.backgroundImage='url('+r.thumb+')';if(ler('baixaAuto2',BAIXA_PAD))baixa(r);mostraPos(r);fila();if(modoTar){modoTar=false;$('bTarefa').classList.remove('on');abreTarefa(r)}}
 function baixa(r){const u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=nome(r);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
 /* ---------- foto ---------- */
@@ -745,7 +746,7 @@ const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.
 function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREFA_EXT;$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
 $('posX').onclick=()=>$('pos').classList.remove('show');
 $('bGalS').onclick=async()=>{const x=regTar;if(!x||!x.blob)return;const f=new File([x.blob],nome(x),{type:x.blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}baixa(x)};
-{const b=$('aBaixa');if(b){b.checked=!!ler('baixaAuto',false);b.onchange=()=>grava('baixaAuto',b.checked)}}
+{const b=$('aBaixa');if(b){b.checked=!!ler('baixaAuto2',BAIXA_PAD);b.onchange=()=>grava('baixaAuto2',b.checked)}}
 function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(posT);
  $('tFoto').src=r.thumb;const d=new Date(r.quando);
  $('tInfo').textContent=[r.condNome||'Sem condomínio',fData(d)+' '+fHora(d),r.lat!=null?'GPS ±'+r.precisao+' m':'sem GPS',r.resp?'por '+r.resp:''].filter(Boolean).join(' · ');

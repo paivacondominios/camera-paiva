@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir sem internet.
-const CACHE = 'camera-paiva-v20';
+const CACHE = 'camera-paiva-v21';
 const FILES = ['./', './index.html', './manifest.json', './icon-v2-192.png', './icon-v2-512.png', './apple-touch-icon.png', './logo-paiva.png','./config.js?v=13','./cimento.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
