@@ -769,7 +769,7 @@ $('bCriaTar').onclick=async()=>{const r=regTar;if(!r)return;const tit=$('tTit').
  if(!(SERVIDOR_URL&&TOKEN)&&USER&&USER.tarefas){const d=new Date(r.quando),txt=['Tarefa da Câmera Paiva: '+tit,'Condomínio: '+(r.cond?r.cond+' · ':'')+(r.condNome||''),r.local?'Local: '+r.local:'','Prioridade: '+priTar,t.descricao?'Descrição: '+t.descricao:'','Registro: '+r.codigo+' · '+fData(d)+' '+fHora(d)+(r.lat!=null?' · GPS '+r.lat.toFixed(6)+', '+r.lon.toFixed(6):''),'Arquivo no aparelho: '+nome(r),'Por: '+respNome()].filter(Boolean).join('\n');
   try{await navigator.clipboard.writeText(txt)}catch(e){}const w=window.open(TAREFAS_APP+'#nova','_blank');
   toast(w?'Abri o Tarefas Paiva: cole o resumo (já copiado) e anexe a foto baixada':'Resumo copiado. Abra o Tarefas Paiva e cole na nova tarefa');return}
- toast(t.envio==='pendente'?'Tarefa criada com a foto. Enviando para a planilha de tarefas.':'Tarefa criada com a foto (guardada neste aparelho).')};
+ toast(t.envio==='pendente'?'Tarefa criada com a foto. Entra no Tarefas Paiva na próxima sincronização.':'Tarefa criada com a foto (guardada neste aparelho).')};
 
 /* ---------- assistente Alfred (respostas sobre o sistema, sem internet) ---------- */
 const ALF=[
