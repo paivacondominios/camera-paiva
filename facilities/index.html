@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>/* etiqueta aberta pela câmera do celular: aparelho sem login vai direto à tela do morador; com login, fica na câmera */
+(function(){var h=location.hash,t='';if(!/^#L2\./.test(h)||/[?&]equipe=1/.test(location.search))return;try{t=JSON.parse(localStorage.getItem('facilitiesPaiva.token')||'""')}catch(e){}if(!t){location.replace('morador.html'+h)}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Paiva Facilities</title>
 <meta name="theme-color" content="#1F2226">
@@ -455,6 +457,7 @@ body.lim #bLim.ok{color:#fff;border-color:#6FE3A0;background:var(--hex),linear-g
     <div id="lPinBox"><label for="lPin">Seu PIN (senha)</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números"></div>
     <button class="btn pri" id="bEntrar">Entrar</button>
     <p class="nota" id="lMsg">Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail (ou WhatsApp) e PIN.</p>
+    <a id="lMor" href="morador.html" hidden style="display:flex;align-items:center;min-height:44px;color:#F2CE7E;font-weight:600">Voltar ao aviso do morador</a>
    </div>
   </div>
  </div>
@@ -632,7 +635,7 @@ const v=$('cam'),tela=$('tela'),tx=tela.getContext('2d');
 let stream=null,face='environment',track=null,torch=false,espelho=false;
 const ehCel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const ehAndroid=/Android/i.test(navigator.userAgent),BAIXA_PAD=false; /* 01/01 17h08: download atrapalha foto em sequência; no Android a foto vai para a pasta escolhida */
-const VERSAO='F2'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
+const VERSAO='F3'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
 let abrindo=false;
 async function abreCam(){
  if(abrindo)return;
@@ -1182,6 +1185,7 @@ if(TAREFA_EXT){const b=document.createElement('div');b.id='tarExt';b.setAttribut
  if(ler('atualizou',0)){grava('atualizou',0);setTimeout(()=>toast('Câmera atualizada: '+VERSAO),1500)}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#disp .atomo').forEach(x=>x.pauseAnimations&&x.pauseAnimations());
  abreCam();iniciaGPS();sincHora();
+ if(/^#L2\./.test(location.hash)||/equipe=1/.test(location.search)){const h=location.hash;history.replaceState(null,'',location.pathname);if(!TOKEN){$('lMsg').textContent='Entre uma vez: este navegador fica conectado. Depois, aponte para a etiqueta. Se você já entrou no aplicativo Paiva Facilities, abra pelo ícone dele.';if(leQR(h)){$('lMor').href='morador.html'+h;$('lMor').hidden=false}}}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,10*60e3)}).catch(()=>{});
  /* versão nova: o service worker novo assume sozinho e a página recarrega (nunca durante uma gravação) */
  if(navigator.serviceWorker.controller){let rec2=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec2)return;rec2=true;const vai=()=>{if(gravando){setTimeout(vai,2000);return}grava('atualizou',1);location.reload()};vai()})}})();

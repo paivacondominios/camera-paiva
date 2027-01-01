@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avisar sobre a limpeza</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1A1D20">
+<style>
+:root{--ou:#D9AE55;--ol:#F2CE7E;--ink:#EEF0EE;--su:#B4BBB6;--hex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0v8L0 16.2v16.1l14 8.1v8.1M14 8l14 8.2v16.1l-14 8.1' fill='none' stroke='%23fff' stroke-opacity='.07'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:17px/1.4 "DM Sans",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#15181A;background-image:var(--hex),linear-gradient(rgba(14,17,19,.5),rgba(14,17,19,.8)),url(cimento.jpg);background-size:28px 48.5px,auto,512px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ol);outline-offset:2px}
+header{background:#1A1D20;background-image:var(--hex),linear-gradient(90deg,rgba(138,100,32,.05),rgba(138,100,32,.38));border-bottom:2px solid var(--ou);padding:calc(12px + env(safe-area-inset-top)) 18px 12px}
+header div{max-width:520px;margin:auto;display:flex;align-items:center;min-height:34px}header img{height:30px}
+main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:18px 18px 10px}
+h1{margin:0;font-size:27px;line-height:1.15;overflow-wrap:anywhere}.sb{margin:2px 0 0;color:var(--ol);font-weight:700}.p{margin:16px 0 10px;font-weight:700}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{--c:10px;--bd:rgba(200,185,150,.55);display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 14px;border:1px solid var(--bd);text-align:left;font-weight:700;line-height:1.2;background:linear-gradient(135deg,var(--bd) 8px,transparent 8.7px),linear-gradient(315deg,var(--bd) 8px,transparent 8.7px),linear-gradient(#30343A,#1B1F22);clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.b svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--ol);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b[aria-pressed=true],.env{--bd:var(--ou);background:linear-gradient(135deg,var(--bd) 8px,transparent 8.7px),linear-gradient(315deg,var(--bd) 8px,transparent 8.7px),linear-gradient(#8A6420,#55400F)}
+.op .b:last-child{grid-column:1/-1}
+.env{justify-content:center;width:100%;margin-top:14px;font-size:19px;min-height:60px}.env:disabled{opacity:.45;cursor:default}
+details{margin-top:12px;border-top:1px solid rgba(226,206,160,.22)}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--su);font-weight:600}summary::before{content:"+";color:var(--ol);font-size:22px;width:24px}details[open] summary::before{content:"–"}
+label{display:block;margin:0 0 12px;color:var(--su);font-size:15px}input[type=text],textarea{display:block;width:100%;margin-top:4px;min-height:48px;padding:11px 12px;background:#101315;border:1px solid rgba(200,185,150,.45);border-radius:0;color:var(--ink);font-size:17px}textarea{min-height:76px;resize:vertical}
+.ft{display:flex;gap:10px;align-items:center;margin-bottom:12px}.ft .b{min-height:48px;flex:1}.ft img{width:64px;height:64px;object-fit:cover;border:1px solid var(--ou)}
+.n{font-size:14px;color:var(--su);margin:0 0 8px}#er{color:#FFC2B6;font-weight:600;margin:12px 0 0}
+.ok{text-align:center;padding-top:32px}.ok svg{width:84px;height:84px;fill:none;stroke:#58C98A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ok b{color:var(--ol);font-size:22px;letter-spacing:.04em}
+footer{text-align:center;padding:6px 18px calc(14px + env(safe-area-inset-bottom));font-size:14px;color:var(--su)}footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--ol);font-weight:600}
+</style></head><body>
+<header><div><img id="lg" src="logo-paiva.png" alt="Paiva Condomínios" hidden></div></header>
+<main>
+<section id="f" hidden><h1 id="lo"></h1><p class="sb" id="su"></p>
+<p class="p" id="pg">O que está acontecendo aqui?</p><div class="op" id="op" role="group" aria-labelledby="pg"></div>
+<div id="cx"><details id="de"><summary>Foto, comentário ou contato (opcional)</summary>
+<div class="ft"><button class="b" id="bF" type="button"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/></svg><span id="tF">Incluir foto</span></button><img id="mF" alt="Foto incluída" hidden></div><input type="file" id="iF" accept="image/*" hidden>
+<label id="lC">Comentário<textarea id="c" maxlength="400"></textarea></label>
+<label>Seu nome<input type="text" id="no" maxlength="60" autocomplete="name"></label>
+<label>WhatsApp ou e-mail<input type="text" id="co" maxlength="60" autocomplete="off" autocapitalize="off"></label>
+<p class="n">Nome e contato servem só para a administração responder a este aviso. Na foto, evite mostrar pessoas.</p></details></div>
+<p id="er" role="alert" hidden></p><button class="b env" id="bE" type="button" disabled>Enviar</button></section>
+<section id="ok" class="ok" hidden><svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7zM8 12l3 3 5-6"/></svg><h1 tabindex="-1" id="okT">Aviso recebido</h1><p>Seu aviso foi registrado para a administração. Obrigado por ajudar a cuidar do condomínio.</p><p class="n">Protocolo</p><p><b id="pr"></b></p></section>
+<section id="xx" class="ok" hidden><h1>Não consegui ler esta etiqueta</h1><p>Aponte a câmera para o QR Code de novo. Se continuar, avise a portaria.</p></section>
+</main>
+<footer><div id="em">Em emergência, avise a portaria.</div><a id="eq" href="./?equipe=1">Sou da equipe</a></footer>
+<script src="config.js?v=13"></script>
+<script>
+/* PAIVA FACILITIES · tela do morador (Paiva, 01/01/2027). Abre pelo mesmo QR da equipe quando o aparelho não tem login.
+ Rápida: um motivo e Enviar. Foto, comentário, nome e contato são opcionais. O local vem da própria etiqueta. */
+(()=>{const $=i=>document.getElementById(i),H=location.hash,ALFA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function confere(t){let a=0x811c9dc5,b=0x1b873593;for(const x of new TextEncoder().encode(t)){a=Math.imul(a^x,16777619)>>>0;b=Math.imul(b^x,2246822519)>>>0;b=(b^(b>>>13))>>>0}
+ let o='';for(let i=0;i<2;i++)o+=ALFA[a>>>(i*5+7)&31]+ALFA[b>>>(i*5+7)&31];return o}
+function leQR(t){const m=/^#L2\.([\w-]+)\.([2-9A-Z]{4})$/.exec(t);if(!m)return null;try{const k=new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))),p=k.split('|');return p.length===7&&p[1]&&p[4]&&confere(k)===m[2]?p:null}catch(e){return null}}
+$('eq').href='./?equipe=1'+H;addEventListener('hashchange',()=>location.reload());
+const q=leQR(H);if(!q){$('xx').hidden=false;return}
+if(q[0]==='PV')$('lg').hidden=false;$('lo').textContent=q[4];$('su').textContent=[q[5],q[6]].filter(Boolean).join(' · ');$('f').hidden=false;
+const MO=[['sujo','Está sujo','M4 20h16M6 20l1-8h10l1 8M12 12V3M9 16v4M15 16v4'],['lixo','Lixo cheio','M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'],['cheiro','Mau cheiro','M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0'],['material','Falta papel ou sabonete','M9 9h8v12H7V11zM11 9V5h4v4M15 3H8v3'],['outro','Outro problema','M12 7v6M12 17h.01M12 2l8.5 5v10L12 22l-8.5-5V7z']];
+$('op').innerHTML=MO.map(m=>'<button class="b" type="button" aria-pressed="false" data-m="'+m[0]+'"><svg viewBox="0 0 24 24"><path d="'+m[2]+'"/></svg><span>'+m[1]+'</span></button>').join('');
+const uid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+let mo='',foto='',lendo=null,vai=false;const id=uid();let ap='';try{ap=localStorage.getItem('facMorador')||uid();localStorage.setItem('facMorador',ap)}catch(e){ap=uid()}
+const erro=t=>{$('er').textContent=t;$('er').hidden=!t};
+$('op').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||vai)return;mo=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('bE').disabled=false;erro('');
+ if(mo==='outro'){$('de').open=true;$('lC').firstChild.textContent='Conte o que aconteceu';$('c').focus()}else $('lC').firstChild.textContent='Comentário'};
+$('bF').onclick=()=>$('iF').click();
+$('iF').onchange=()=>{const f=$('iF').files[0];if(!f)return;$('tF').textContent='Preparando…';lendo=(async()=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);let z=.74;do{foto=c.toDataURL('image/jpeg',z);z-=.16}while(foto.length>1.9e6&&z>.2);$('mF').src=foto;$('mF').hidden=false;$('tF').textContent='Trocar foto'}
+ catch(e){foto='';$('mF').hidden=true;$('tF').textContent='Incluir foto';erro('Não consegui usar essa foto. Você pode enviar o aviso sem ela.')}finally{URL.revokeObjectURL(u)}})()};
+const MSG={muitos:'Já recebemos vários avisos deste local agora há pouco. A administração está ciente.',etiqueta_invalida:'Esta etiqueta não está mais em uso. Avise a portaria, por favor.',foto_grande:'A foto ficou grande demais. Troque a foto ou envie sem ela.',login_expirado:'O envio de avisos ainda não está ligado neste condomínio. Avise a portaria, por favor.',foto_invalida:'Não consegui usar essa foto. Troque a foto ou envie sem ela.'};
+$('bE').onclick=async()=>{if(vai||!mo)return;if(mo==='outro'&&$('c').value.trim().length<3){$('de').open=true;$('c').focus();erro('Conte em poucas palavras o que aconteceu.');return}
+ vai=true;erro('');$('bE').disabled=true;$('bE').textContent='Enviando…';const ab=new AbortController(),t=setTimeout(()=>ab.abort(),30000);
+ try{if(lendo)await lendo;const r=await fetch(window.CAMERA_SERVIDOR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ab.signal,body:JSON.stringify({acao:'relato',id,qr:H,motivo:mo,comentario:$('c').value,nome:$('no').value,contato:$('co').value,foto,aparelho:ap})}),j=await r.json();
+  if(j.ok){$('pr').textContent=j.protocolo;$('f').hidden=true;$('em').hidden=true;$('eq').hidden=true;$('ok').hidden=false;$('okT').focus();return}
+  erro(MSG[j.erro]||'Não consegui enviar agora. Tente de novo em instantes.')}
+ catch(e){erro(navigator.onLine?'Não consegui enviar agora. Seu aviso continua aqui: toque em Enviar de novo.':'Você está sem internet. Seu aviso continua aqui: toque em Enviar quando a conexão voltar.')}
+ finally{clearTimeout(t)}vai=false;$('bE').disabled=false;$('bE').textContent='Enviar de novo'};
+})()</script></body></html>
