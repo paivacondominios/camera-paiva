@@ -688,7 +688,7 @@ const pegaReg=id=>tx2('readonly',s=>s.get(id));
 const salvaTar=t=>tx2('readwrite',s=>s.put(t),'tarefas');
 
 function meta(dt,codigo,tipo){const cond=CONDS[CTX.cond];
- return{id:'r'+dt.getTime().toString(36)+Math.random().toString(36).slice(2,5),tipo,quando:dt.toISOString(),horaConferida:horaRede,codigo,envio:SERVIDOR_URL&&TOKEN?'pendente':'local',
+ return{id:'r'+dt.getTime().toString(36)+Math.random().toString(36).slice(2,5),tipo,quando:dt.toISOString(),horaConferida:horaRede,codigo,envio:SERVIDOR_URL&&TOKEN?'pendente':'local',dono:USER&&USER.id||'',
   cond:CTX.cond||'',condNome:cond?cond.nome:'',tipoServ:CTX.tipo,etapa:CTX.etapa,local:CTX.local,localPadrao:CTX.localSel==='__outro'?'':CTX.localSel,localDigitado:CTX.localSel==='__outro',torre:CTX.torre||'',andar:CTX.andar||'',obs:CTX.obs,resp:respNome(),respId:USER&&USER.id||'',
   lat:POS?POS.lat:null,lon:POS?POS.lon:null,precisao:POS?Math.round(POS.acc):null,alt:POS&&POS.alt!=null?Math.round(POS.alt):null,
   endereco:ENDR.txt||(cond&&cond.end)||'',distCond:POS&&cond&&cond.gps?Math.round(dist(POS,cond.gps)):null,
@@ -860,10 +860,9 @@ $('bImplOk').onclick=async()=>{const n=$('iNome').value.trim();if(n.length<3){to
  catch(e){toast('Não consegui falar com o servidor')}finally{$('bImplOk').disabled=false}};
 
 /* servidor: login, bases e fila de envio ao Drive */
-async function api(acao,dados){const r=await fetch(SERVIDOR_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,token:TOKEN,...dados}),redirect:'follow'});
+async function api(acao,dados,renovou){const r=await fetch(SERVIDOR_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,token:TOKEN,...dados}),redirect:'follow'});
  if(!r.ok)throw new Error('servidor '+r.status);const j=await r.json();
  if(j.erro==='login_expirado'){
-  if(!renovou&&USER&&USER.email){try{const l=await api('login',{email:USER.email},true);if(l.ok&&l.token){TOKEN=l.token;grava('token',TOKEN);if(l.usuario){USER=Object.assign({},USER,l.usuario,{email:USER.email});grava('usuario',USER)}if(l.config)aplicaCfg(l.config);return api(acao,dados,true)}}catch(e){}}
   TOKEN='';grava('token','');pedeLogin('Seu acesso expirou. Entre de novo.');throw new Error('login')}
  return j}
 function aplicaCfg(cfg){if(!cfg)return;CFG=cfg;grava('cfg',CFG);const o={};
@@ -907,12 +906,12 @@ $('bUser').onclick=()=>{if(!USER){pedeLogin();return}ajUI();abre('pAj')};
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 let filaBusy=false;
 async function fila(){if(!SERVIDOR_URL||!TOKEN||filaBusy||!navigator.onLine||!DB)return;filaBusy=true;
- try{const rs=(await todos()).filter(r=>r.envio==='pendente').sort((a,b)=>a.quando.localeCompare(b.quando));
+ try{const eu=USER&&USER.id||'';const rs=(await todos()).filter(r=>r.envio==='pendente'&&(!r.dono||r.dono===eu)) /* cada foto sobe na sessão de quem tirou */.sort((a,b)=>a.quando.localeCompare(b.quando));
   for(const r of rs){if(r.blob.size>45e6){r.envio='grande';await salvaReg(r);continue}
    const m={id:r.id,quando:r.quando,horaConferida:r.horaConferida,tipo:r.tipo,cod:r.cond,condominio:r.condNome,torre:r.torre,local:r.local,andar:r.andar,localDigitado:r.localDigitado,
     tipoServico:r.tipoServ,etapa:r.etapa,obs:r.obs,lat:r.lat,lon:r.lon,precisao:r.precisao,endereco:r.endereco,dist:r.distCond,noLocal:r.noLocal,marca:r.marca!==false,codigo:r.codigo,sha256:r.sha256,arquivo:nome(r),mime:r.mime,tarefaId:r.tarefaId||''};
    const j=await api('upload',{meta:m,arquivo:await b64(r.blob)});
-   if(j.ok){const f=await pegaReg(r.id);if(f){f.envio='ok';f.drive_url=j.drive_url;f.drive_id=j.drive_id;await salvaReg(f)}}else{toast('Drive recusou: '+(j.erro||'erro'));break}}
+   if(j.ok){const f=await pegaReg(r.id);if(f){f.envio='ok';f.drive_url=j.drive_url;f.drive_id=j.drive_id;await salvaReg(f)}}else{const f=await pegaReg(r.id);if(f){f.envio='recusado';f.erro=j.erro||'erro';await salvaReg(f)}toast('Uma foto não foi aceita pelo Drive: '+(j.erro||'erro'))}} /* não trava a fila */
   const ts=(await tx2('readonly',s=>s.getAll(),'tarefas')).filter(t=>t.envio==='pendente');
   for(const t of ts){const a=t.anexos&&t.anexos[0];const m=a&&await pegaReg(a.midiaId);if(m&&m.envio==='pendente')continue;if(a&&m)a.drive_url=m.drive_url||'';
    const j=await api('tarefa',{tarefa:t});if(j.ok){t.envio='ok';t.status='enviada';await salvaTar(t)}}
@@ -921,7 +920,7 @@ async function nuvemUI(){if(!SERVIDOR_URL||!DB){$('nuvem').classList.remove('sho
  try{const n=(await todos()).filter(r=>r.envio==='pendente').length;const e=$('nuvem');e.classList.toggle('show',n>0);e.classList.toggle('al',!navigator.onLine);e.textContent=n?(navigator.onLine?'Enviando ao Drive: '+n:'Sem internet · '+n+' na fila'):''}catch(e){}}
 addEventListener('online',fila);addEventListener('offline',nuvemUI);setInterval(fila,60000);
 /* sem servidor: lista de condomínios do arquivo condominios.json (modo teste) */
-async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{const j=await api('config',{});if(j.ok){USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config)}}catch(e){}}else if(!TOKEN)pedeLogin();return}
+async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{const j=await api('config',{});if(j.ok){if(j.token){TOKEN=j.token;grava('token',TOKEN)}USER=Object.assign({},j.usuario,{email:USER&&USER.email});grava('usuario',USER);userUI();aplicaCfg(j.config)}}catch(e){}}else if(!TOKEN)pedeLogin();return}
  
  if(!USER||!USER.email){USER=null;userUI();pedeLogin();return}
  userUI();if(CFG)aplicaCfg(filtraCfg(CFG));
@@ -979,7 +978,8 @@ document.addEventListener('visibilitychange',()=>{clearTimeout(tVis);
 {const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'))}
 if(TAREFA_EXT){const b=document.createElement('div');b.id='tarExt';b.setAttribute('role','status');b.style.cssText='position:absolute;left:10px;right:10px;bottom:62px;z-index:3;background:rgba(17,71,34,.92);border:1px solid var(--vidro);border-left:4px solid var(--vidro);padding:7px 12px;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
  b.textContent='Foto para a tarefa: '+(TAREFA_EXT.titulo||TAREFA_EXT.id);b.title=b.textContent;$('vista').appendChild(b);$('bTarefa').hidden=true}
-(async()=>{ctxUI();tarefaCond();carregaConds();try{await abreDB();atualizaThumb();fila();nuvemUI()}catch(e){toast('Armazenamento indisponível: use "Salvar no aparelho"')}
+(async()=>{if(SERVIDOR_URL&&TOKEN&&USER){$('pLogin').classList.remove('show');userUI()} /* já entrou neste aparelho: abre direto na câmera (Paiva, 01/01/2027) */
+ ctxUI();tarefaCond();carregaConds();try{await abreDB();atualizaThumb();fila();nuvemUI()}catch(e){toast('Armazenamento indisponível: use "Salvar no aparelho"')}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  abreCam();iniciaGPS();sincHora();
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
