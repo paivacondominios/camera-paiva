@@ -503,7 +503,7 @@ select option,select optgroup{background:#15191B}
   <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 2v8M5 7l3 3 3-3M2 12v2h12v-2"/></svg>ARQUIVOS</h3>
    <label for="aQual">Qualidade</label><select id="aQual"><option value="720">720p (arquivos menores)</option><option value="1080" selected>1080p</option><option value="1440">Máxima disponível</option></select>
-   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label><div id="pastaBox" hidden style="margin:10px 0"><button class="btn" id="bPasta">Escolher a pasta da câmera do celular</button><p class="nota" id="pastaTxt" style="margin-top:6px"></p></div><label><input type="checkbox" id="aBaixa">Salvar sempre na galeria do celular (no Android aparece o aviso de download)</label></div>
+   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label><div id="pastaBox" hidden style="margin:10px 0"><button class="btn" id="bPasta">Escolher a pasta da câmera do celular</button> <button class="btn" id="bPastaT">Conferir a pasta</button><p class="nota" id="pastaTxt" style="margin-top:6px"></p></div><label><input type="checkbox" id="aBaixa">Salvar sempre na galeria do celular (no Android aparece o aviso de download)</label></div>
    <p class="nota">Toda foto e todo vídeo vão sozinhos para o Drive da Paiva (pasta 0000 - BASE DE DADOS - FOTOS CAMERA › condomínio › mês) e ficam guardados na galeria do app. No Android a foto também vai sozinha para a galeria do celular (álbum Download). No iPhone, toque em <b>Galeria</b> depois da foto e em Salvar imagem. Sem internet, o envio espera na fila.</p>
    <p class="nota" id="sobre"></p>
   </div>
@@ -590,7 +590,7 @@ const v=$('cam'),tela=$('tela'),tx=tela.getContext('2d');
 let stream=null,face='environment',track=null,torch=false,espelho=false;
 const ehCel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const ehAndroid=/Android/i.test(navigator.userAgent),BAIXA_PAD=false; /* 01/01 17h08: download atrapalha foto em sequência; no Android a foto vai para a pasta escolhida */
-const VERSAO='v23'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
+const VERSAO='v24'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
 let abrindo=false;
 async function abreCam(){
  if(abrindo)return;
@@ -719,7 +719,15 @@ async function pastaGrava(h){const d=await pastaDB();await new Promise(ok=>{cons
 function pastaUI(){const pc=$('pasChip');if(pc)pc.classList.toggle('show',PODE_PASTA&&!APP_NATIVO&&!PASTA);const b=$('pastaBox');if(!b)return;b.hidden=!PODE_PASTA||APP_NATIVO;$('pastaTxt').textContent=PASTA?'As fotos são gravadas direto na pasta "'+PASTA.name+'" do celular (e vão para o Drive).':'Escolha uma vez a pasta DCIM › Camera: as fotos passam a ir direto para a galeria, sem download.';$('bPasta').textContent=PASTA?'Trocar a pasta do celular':'Escolher a pasta da câmera do celular'}
 async function pastaEscolhe(){try{const h=await window.showDirectoryPicker({id:'cameraPaiva',mode:'readwrite',startIn:'pictures'});PASTA=h;await pastaGrava(h);pastaUI();toast('Pronto: as fotos vão direto para "'+h.name+'"');return true}catch(e){if(e&&e.name!=='AbortError')toast('Não consegui usar essa pasta: '+(e.message||e.name));return false}}
 async function pastaOk(){if(!PASTA)return false;try{const o={mode:'readwrite'};if(await PASTA.queryPermission(o)==='granted')return true;return await PASTA.requestPermission(o)==='granted'}catch(e){return false}}
-async function salvaPasta(r){try{const fh=await PASTA.getFileHandle(nome(r),{create:true});const w=await fh.createWritable();await w.write(r.blob);await w.close();return true}catch(e){toast('Não gravou na pasta do celular: '+(e.message||e.name));return false}}
+async function salvaPasta(r){const n=nome(r);try{const fh=await PASTA.getFileHandle(n,{create:true});const w=await fh.createWritable();await w.write(r.blob);await w.close();
+  const f=await (await PASTA.getFileHandle(n)).getFile(); /* confere a gravação lendo o arquivo de volta */
+  const ok=f.size===r.blob.size;grava('pastaUlt',{nome:n,pasta:PASTA.name,tam:f.size,ok,quando:new Date().toISOString()});
+  if(!ok){toast('Pasta do celular: arquivo gravado incompleto ('+f.size+' de '+r.blob.size+' bytes)');return false}
+  if(!ler('pastaAvisou',false)){grava('pastaAvisou',true);toast('Gravada em "'+PASTA.name+'": '+n)}return true}
+ catch(e){grava('pastaUlt',{nome:n,pasta:PASTA&&PASTA.name,erro:String(e.name+': '+(e.message||'')),quando:new Date().toISOString()});toast('Não gravou na pasta do celular: '+(e.name||'')+' '+(e.message||''));return false}}
+async function pastaTeste(){if(!PASTA){toast('Nenhuma pasta escolhida');return}const u=ler('pastaUlt',null);let lista=[];
+ try{if(await pastaOk()){for await(const [n,h] of PASTA.entries()){if(/PC-[0-9A-F]{4}-[0-9A-F]{4}/.test(n))lista.push(n)}}}catch(e){toast('Não consegui ler a pasta: '+e.name);return}
+ $('pastaTxt').textContent='Pasta "'+PASTA.name+'": '+lista.length+' foto(s) da Câmera Paiva gravada(s) nela.'+(u?' Última: '+u.nome+(u.erro?' · ERRO '+u.erro:' · '+Math.round((u.tam||0)/1024)+' KB'):'')}
 let pastaPerg=false;
 /* app Android Câmera Paiva: grava direto na pasta da câmera do celular (DCIM/Camera), sem download */
 const APP_NATIVO=!!(window.PaivaApp&&window.PaivaApp.salvarGaleria);
@@ -769,7 +777,7 @@ function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREF
 $('posX').onclick=()=>$('pos').classList.remove('show');
 $('bGalS').onclick=async()=>{const x=regTar;if(!x||!x.blob)return;if(APP_NATIVO){await salvaNativo(x);toast('Salvo na galeria do celular');return}const f=new File([x.blob],nome(x),{type:x.blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}baixa(x)};
 $('verTxt').textContent='Câmera Paiva '+VERSAO;
-{const bp=$('bPasta');if(bp)bp.onclick=pastaEscolhe;$('pasChip').onclick=pastaEscolhe;pastaLe()}
+{const bp=$('bPasta');if(bp)bp.onclick=pastaEscolhe;$('pasChip').onclick=pastaEscolhe;$('bPastaT').onclick=pastaTeste;pastaLe()}
 {const b=$('aBaixa');if(b){b.checked=!!ler('baixaAuto2',BAIXA_PAD);b.onchange=()=>grava('baixaAuto2',b.checked)}}
 function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(posT);
  $('tFoto').src=r.thumb;const d=new Date(r.quando);
