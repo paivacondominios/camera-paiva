@@ -402,10 +402,10 @@ select option,select optgroup{background:#15191B}
   <div class="lgCard">
    <div class="lgHead"><img src="logo-paiva.png" alt="Paiva Condomínios" class="lgLogo" width="170" height="38"><div class="lgT"><span class="tema"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l2-3h6l2 3h4v12H2z"/><circle cx="11" cy="12.5" r="3.6"/></svg></span><div><small>CÂMERA PAIVA</small><h2>Entrar</h2></div></div></div>
    <div class="lgBody">
-    <label for="lEmail">Seu e-mail (usuário)</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
+    <label for="lEmail">Seu e-mail ou WhatsApp (usuário)</label><input id="lEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e-mail ou WhatsApp com DDD">
     <div id="lPinBox"><label for="lPin">Seu PIN (senha)</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números"></div>
     <button class="btn pri" id="bEntrar">Entrar</button>
-    <p class="nota" id="lMsg">Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail e PIN.</p>
+    <p class="nota" id="lMsg">Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail (ou WhatsApp) e PIN.</p>
    </div>
   </div>
  </div>
@@ -869,7 +869,7 @@ async function api(acao,dados){const r=await fetch(SERVIDOR_URL,{method:'POST',h
 function aplicaCfg(cfg){if(!cfg)return;CFG=cfg;grava('cfg',CFG);const o={};
  for(const c of cfg.condominios||[])o[c.cod]={cod:c.cod,nome:c.nome,end:c.end||'',gps:Array.isArray(c.gps)&&isFinite(c.gps[0])?{lat:+c.gps[0],lon:+c.gps[1]}:(c.gps&&isFinite(c.gps.lat)?{lat:+c.gps.lat,lon:+c.gps.lon}:null),raio:+c.raio||200};
  CONDS=o;grava('conds',CONDS);const ks=Object.keys(CONDS);if(ks.length===1)CTX.cond=ks[0];if(!CONDS[CTX.cond])CTX.cond='';grava('ctx',CTX);ctxUI();tarefaCond();autoCond()}
-function pedeLogin(msg,al){$('lPinBox').hidden=false;$('lMsg').textContent=msg||'Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail e PIN.';$('lMsg').classList.toggle('al',!!al);abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
+function pedeLogin(msg,al){$('lPinBox').hidden=false;$('lMsg').textContent=msg||'Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail (ou WhatsApp) e PIN.';$('lMsg').classList.toggle('al',!!al);abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
 /* acesso sem servidor: acesso.json cifrado; cada e-mail abre só o próprio cadastro (gerado da aba Usuarios, alimentada pela Central) */
 const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function sha(x){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
@@ -884,7 +884,8 @@ function filtraCfg(cfg){const u=USER||{},cs=Array.isArray(u.condominios)?u.condo
 function userUI(){const n=USER&&USER.nome?String(USER.nome):'';const ps=n.split(/\s+/).filter(Boolean);$('uAv').textContent=ps.length?(ps[0][0]+(ps.length>1?ps[ps.length-1][0]:'')).toUpperCase():'?';
  $('uNome').textContent=n?ps[0][0]+ps[0].slice(1).toLowerCase():'Entrar';$('uFunc').textContent=USER&&USER.funcao?USER.funcao:''}
 function sairLocal(msg,al){TOKEN='';USER=null;grava('token','');grava('usuario',null);CONDS={};grava('conds',CONDS);CFG=null;grava('cfg',null);userUI();document.querySelectorAll('.pn.show').forEach(x=>x.classList.remove('show'));pedeLogin(msg,al)}
-$('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin').value.trim();
+$('bEntrar').onclick=async()=>{let email=$('lEmail').value.trim();const pin=$('lPin').value.trim();
+ if(email&&email.indexOf('@')<0){let d=email.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);email=d} /* sem e-mail: WhatsApp só com números (DDD + número), como na Central */
  if(!SERVIDOR_URL){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){pedeLogin('Digite o seu e-mail completo.',1);return}
   $('bEntrar').disabled=true;$('lMsg').classList.remove('al');$('lMsg').textContent='Conferindo seu cadastro…';
   try{const j=await acessoLocal(email,pin);
@@ -894,7 +895,7 @@ $('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin'
    USER=j.u;grava('usuario',USER);userUI();aplicaCfg(filtraCfg(j.cfg));$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0])}
   catch(e){pedeLogin(navigator.onLine?'Não consegui conferir o cadastro. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.',1)}
   finally{$('bEntrar').disabled=false}return}
- if(!email){pedeLogin('Digite o seu e-mail.',1);return}if(!pin){$('lMsg').textContent='Digite o seu PIN.';$('lMsg').classList.add('al');$('lPin').focus();return}
+ if(!email){pedeLogin('Digite o seu e-mail ou WhatsApp.',1);return}if(!pin){$('lMsg').textContent='Digite o seu PIN.';$('lMsg').classList.add('al');$('lPin').focus();return}
  $('bEntrar').disabled=true;$('lMsg').textContent='Conferindo…';
  try{const j=await api('login',{email,pin});if(j.precisaPin){$('lPinBox').hidden=false;$('lPin').value='';$('lMsg').textContent=j.erro||'Digite o seu PIN.';$('lMsg').classList.add('al');$('lPin').focus();return}if(!j.ok){$('lMsg').textContent=j.erro||'Não foi possível entrar.';$('lMsg').classList.add('al');return}
   TOKEN=j.token;grava('token',TOKEN);USER=Object.assign({},j.usuario,{email});grava('usuario',USER);userUI();aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
