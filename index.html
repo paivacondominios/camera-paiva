@@ -661,15 +661,18 @@ function carimbo(c,W,H,dt,codigo){if(AJ.modelo==='rodape'){carimboRodape(c,W,H,d
 
 /* ---------- desenho contínuo (o que você vê é o que grava) ---------- */
 const marca=document.createElement('canvas');let seg=-1,sujo=true,codAtual='';
+let ultT=-1;
 function loop(){
- if(v.videoWidth){const w=v.videoWidth,h=v.videoHeight;
+ /* rápido (Paiva, 01/01/2027): prévia em resolução reduzida, só redesenha quando chega quadro novo, para quando a tela está escondida; gravação usa resolução cheia */
+ if(v.videoWidth&&!document.hidden){const W=v.videoWidth,Hh=v.videoHeight,k=gravando?1:Math.min(1,1280/Math.max(W,Hh)),w=Math.round(W*k),h=Math.round(Hh*k);
   const th=h+(rodape()?faixaAlt(w):0);
   if(tela.width!==w||tela.height!==th){tela.width=w;tela.height=th;marca.width=w;marca.height=th;sujo=true}
-  const d=agora(),sg=Math.floor(d.getTime()/1000);
-  if(sg!==seg||sujo){seg=sg;sujo=false;const m=marca.getContext('2d');m.clearRect(0,0,w,th);carimbo(m,w,h,d,codAtual)}
+  const d=agora(),sg=Math.floor(d.getTime()/1000);let novo=sujo||v.currentTime!==ultT;
+  if(sg!==seg||sujo){seg=sg;sujo=false;novo=true;const m=marca.getContext('2d');m.clearRect(0,0,w,th);carimbo(m,w,h,d,codAtual)}
+  if(novo){ultT=v.currentTime;
   if(espelho){tx.save();tx.translate(w,0);tx.scale(-1,1);tx.drawImage(v,0,0,w,h);tx.restore()}else tx.drawImage(v,0,0,w,h);
   if(marcaOn)tx.drawImage(marca,0,0);
-  if($('pAj').classList.contains('show')){const pv=$('prevAj'),k=Math.min(1,640/Math.max(w,h));if(pv.width!==Math.round(w*k)){pv.width=Math.round(w*k);pv.height=Math.round(h*k)}pv.getContext('2d').drawImage(tela,0,0,pv.width,pv.height)}}
+  if($('pAj').classList.contains('show')){const pv=$('prevAj'),q=Math.min(1,640/Math.max(w,h));if(pv.width!==Math.round(w*q)){pv.width=Math.round(w*q);pv.height=Math.round(h*q)}pv.getContext('2d').drawImage(tela,0,0,pv.width,pv.height)}}}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
@@ -707,13 +710,14 @@ async function foto(){if(!v.videoWidth)return;
  const c=document.createElement('canvas'),vh=v.videoHeight;c.width=v.videoWidth;c.height=vh+(rodape()?faixaAlt(c.width):0);const k=c.getContext('2d');
  k.drawImage(v,0,0);if(marcaOn)carimbo(k,c.width,vh,dt,codAtual); // foto salva sem espelho: placas e textos legíveis
  const f=$('flash');f.style.opacity=.8;setTimeout(()=>f.style.opacity=0,90);navigator.vibrate&&navigator.vibrate(30);
- const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));const r=meta(dt,codAtual,'foto');r.thumb=await miniatura(c);
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.86));const r=meta(dt,codAtual,'foto');r.thumb=await miniatura(c);
  await guarda(r,blob);codAtual='';sujo=true}
 
 /* ---------- vídeo ---------- */
 let gravando=false,rec=null,partes=[],audio=null,iniRec=0,timerRec=null,recMeta=null;
 async function iniciaVideo(){
  if(!window.MediaRecorder||!tela.captureStream){toast('Este aparelho não grava vídeo pelo navegador');return}
+ gravando=true;sujo=true;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); // prévia sobe para resolução cheia antes de gravar
  const st=tela.captureStream(30);
  if(AJ.som){try{audio=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true}});audio.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){toast('Sem microfone: vídeo sem som')}}
  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
