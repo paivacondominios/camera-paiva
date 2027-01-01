@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir sem internet.
-const CACHE = 'facilities-paiva-f1';
-const FILES = ['./', './index.html', './manifest.json', './icon-f1-192.png', './icon-f1-512.png', './apple-touch-icon.png', './jsqr.js', './qrcode.js', './logo-paiva.png','./config.js?v=13','./cimento.jpg'];
+const CACHE = 'facilities-paiva-f2';
+const FILES = ['./', './index.html', './manifest.json', './icon-f2-192.png', './icon-f2-512.png', './apple-touch-icon.png', './jsqr.js', './logo-paiva.png','./config.js?v=13','./cimento.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
