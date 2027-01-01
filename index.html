@@ -45,8 +45,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nuvem.show{display:block}.nuvem.al{border-color:var(--bord)}
 .rec{position:absolute;top:calc(var(--st) + 90px);right:10px;z-index:3;background:#B42318;padding:3px 10px;font-size:14px;font-weight:700;display:none}
 .rec.show{display:block}
-.zoom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
-.zoom button{width:42px;height:42px;border-radius:50%;background:rgba(23,25,28,.62);border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700}
+.zoom{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoom button{width:40px;height:40px;border-radius:50%;background:rgba(23,25,28,.62);border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700}
 .zoom button.on{color:var(--vidro);border-color:var(--vidro)}
 .bar{background-color:var(--carvao);background-image:var(--tex);border-top:2px solid var(--verde);padding:8px 18px calc(var(--sb) + 14px)}
 .modos{display:flex;justify-content:center;gap:26px;margin-bottom:10px;font-size:13px;font-weight:700;letter-spacing:.14em}
@@ -184,7 +184,7 @@ html,body{font-family:"DM Sans",Arial,system-ui,sans-serif}
 .user i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--verde);border:1px solid var(--vidro);font-size:12px;font-weight:800;letter-spacing:.04em;flex:none}
 .user:hover{background:rgba(143,181,155,.12)}
 .ctlrow{display:flex;align-items:center;gap:6px;flex:1 1 460px}
-.ic{width:44px;height:44px;border-radius:0;background:rgba(255,255,255,.04);border:1px solid rgba(143,181,155,.45);color:#ECEDEB;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s,border-color .15s}
+.ic{width:40px;height:40px;border-radius:0;background:rgba(255,255,255,.04);border:1px solid rgba(143,181,155,.45);color:#ECEDEB;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s,border-color .15s}
 .ic svg{stroke-width:1.75}
 .ic:hover{background:rgba(143,181,155,.14);border-color:var(--vidro)}
 .ic.on{background:var(--verde);border-color:var(--vidro);color:#fff}
@@ -199,13 +199,13 @@ html,body{font-family:"DM Sans",Arial,system-ui,sans-serif}
 .gps,.nuvem,.rec{border-radius:0}
 .toast{top:calc(var(--st) + 130px)}
 .bar{border-top:3px solid var(--verde);padding:10px clamp(14px,3vw,40px) calc(var(--sb) + 14px)}
-.modos{width:max-content;margin:0 auto 12px;gap:0;border:1px solid rgba(143,181,155,.45);letter-spacing:.16em}
-.modos button{opacity:1;color:#C4C8C4;padding:8px 24px;border:0;font-weight:800}
+.modos{width:max-content;margin:0 auto 8px;gap:0;border:1px solid rgba(143,181,155,.45);letter-spacing:.16em}
+.modos button{opacity:1;color:#C4C8C4;padding:6px 20px;border:0;font-weight:800}
 .modos button.on{background:var(--verde);color:#fff}
 .ctrl{max-width:520px;margin:0 auto}
-#gal{width:58px;height:58px;border-radius:0;border:1px solid var(--vidro)}
-#disp{width:80px;height:80px;border:4px solid #fff;box-shadow:0 0 0 3px var(--verde),0 0 0 4px rgba(143,181,155,.7)}
-#disp i{width:62px;height:62px;background:#fff}
+#gal{width:50px;height:50px;border-radius:0;border:1px solid var(--vidro)}
+#disp{width:70px;height:70px;border:4px solid #fff;box-shadow:0 0 0 3px var(--verde),0 0 0 4px rgba(143,181,155,.7)}
+#disp i{width:54px;height:54px;background:#fff}
 .ic.tar{width:64px;height:58px;border-radius:0;border-color:var(--vidro);color:#fff;background:rgba(17,71,34,.35);gap:3px}
 .ic.tar svg{stroke:var(--vidro)}
 .ic.tar.on{background:var(--verde)}
@@ -368,6 +368,15 @@ select option,select optgroup{background:#15191B}
 #pos .x{order:0!important;margin:0!important;width:30px!important;height:30px!important;font-size:14px!important}
 #pasChip{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:4;display:none;background:var(--verde);color:#fff;border:1px solid var(--vidro);padding:8px 14px;font-weight:800;font-size:14px}
 #pasChip.show{display:block}
+
+/* anel tipo átomo (Paiva 01/01/2027): 3 órbitas com elétrons, leve (SVG declarativo), para com "reduzir movimento" */
+#disp .atomo{position:absolute;inset:-17px;width:calc(100% + 34px);height:calc(100% + 34px);pointer-events:none;overflow:visible;animation:hudGira 30s linear infinite}
+#disp .atomo ellipse{fill:none;stroke:rgba(143,181,155,.38);stroke-width:.8}
+#disp .atomo circle{fill:#6FE3A0;filter:drop-shadow(0 0 2px rgba(111,227,160,.9))}
+#disp::before{inset:-12px!important;-webkit-mask:radial-gradient(circle,transparent 41px,#000 42px,#000 46px,transparent 47px)!important;mask:radial-gradient(circle,transparent 41px,#000 42px,#000 46px,transparent 47px)!important}
+#disp.gravando .atomo circle{fill:#E0574A}
+#disp i{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){#disp .atomo{animation:none}}
 </style>
 </head>
 <body>
@@ -397,7 +406,7 @@ select option,select optgroup{background:#15191B}
   <div class="modos"><button id="mFoto" class="on">FOTO</button><button id="mVid">VÍDEO</button></div>
   <div class="ctrl">
    <button id="gal" class="tl" aria-label="Galeria" data-tip="Galeria: fotos e vídeos"></button>
-   <button id="disp" aria-label="Fotografar" data-tip="Fotografar"><i></i></button>
+   <button id="disp" aria-label="Fotografar" data-tip="Fotografar"><svg class="atomo" viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(0)"><ellipse rx="47" ry="16" /><circle r="2.6"><animateMotion dur="3.2s" repeatCount="indefinite" path="M47,0 A47,16 0 1,1 -47,0 A47,16 0 1,1 47,0"/></circle></g><g transform="rotate(60)"><ellipse rx="47" ry="16" /><circle r="2.6"><animateMotion dur="4.1s" repeatCount="indefinite" path="M47,0 A47,16 0 1,1 -47,0 A47,16 0 1,1 47,0"/></circle></g><g transform="rotate(120)"><ellipse rx="47" ry="16" /><circle r="2.6"><animateMotion dur="5s" repeatCount="indefinite" path="M47,0 A47,16 0 1,1 -47,0 A47,16 0 1,1 47,0"/></circle></g></svg><i></i></button>
    <button class="ic tar" id="bTarefa" aria-label="Nova tarefa" data-tip="Nova tarefa com a foto ou o vídeo"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="18" rx="1.5"/><path d="M9 3.5V2h6v1.5M12 9v8M8 13h8"/></svg>TAREFA</button>
   </div>
  </div>
@@ -590,7 +599,7 @@ const v=$('cam'),tela=$('tela'),tx=tela.getContext('2d');
 let stream=null,face='environment',track=null,torch=false,espelho=false;
 const ehCel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const ehAndroid=/Android/i.test(navigator.userAgent),BAIXA_PAD=false; /* 01/01 17h08: download atrapalha foto em sequência; no Android a foto vai para a pasta escolhida */
-const VERSAO='v24'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
+const VERSAO='v27'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
 let abrindo=false;
 async function abreCam(){
  if(abrindo)return;
@@ -628,44 +637,77 @@ function dadosMarca(dt,codigo){const c=AJ.campos,cond=CONDS[CTX.cond],L=[];
  const tt=[c.tipo&&CTX.tipo,CTX.etapa].filter(Boolean).join(' · ');if(tt)L.push({t:tt,b:1});
  if(c.obs&&CTX.obs)L.push({t:CTX.obs,o:1});
  if(c.resp&&respNome())L.push({t:'Resp.: '+respNome()+(USER.funcao?' ('+USER.funcao+')':'')});
- return{L,foot:[c.logo&&'PAIVA CONDOMÍNIOS',c.codigo&&codigo&&'Cód. '+codigo,horaRede&&'hora conferida'].filter(Boolean).join('   ·   ')}}
-/* modelo padrão: faixa de 2 linhas ABAIXO da imagem (não cobre a foto) */
+ return{L,foot:[c.codigo&&codigo&&'Cód. '+codigo,horaRede&&'hora conferida'].filter(Boolean).join('   ·   ')}}
+/* modelo padrão: faixa de até 3 linhas ABAIXO da imagem (não cobre a foto) */
 const rodape=()=>marcaOn&&AJ.modelo==='rodape';
-const faixaAlt=W=>Math.round(Math.max(30,W/1080*30*AJ.tam)*2.9);
-function cabe(c,t,w){if(c.measureText(t).width<=w)return t;while(t.length>3&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
-function carimboRodape(c,W,H,dt,codigo){const k=AJ.campos,cond=CONDS[CTX.cond],bh=faixaAlt(W),fs=Math.round(bh/2.9),F='"DM Sans",Arial,sans-serif',px=Math.round(fs*.7);
- c.save();c.fillStyle='#1F2226';c.fillRect(0,H,W,bh);c.fillStyle='#114722';c.fillRect(0,H,W,Math.max(2,Math.round(fs*.12)));c.fillStyle='#8FB59B';c.fillRect(0,H,Math.max(4,Math.round(fs*.22)),bh);
- const l1=[[k.data&&fData(dt),k.hora&&fHora(dt,1),k.dia&&DIAS[dt.getDay()].slice(0,3)].filter(Boolean).join(' '),k.cond&&cond&&cond.cod+' '+cond.nome,k.local&&CTX.local,k.tipo&&[CTX.tipo,CTX.etapa].filter(Boolean).join(' · '),k.obs&&CTX.obs].filter(Boolean).join('  |  ');
+const RF='"DM Sans",Arial,sans-serif',LOGO=new Image();LOGO.src='logo-paiva.png';const rodMed=document.createElement('canvas').getContext('2d');
+function rodTextos(dt,codigo){const k=AJ.campos,cond=CONDS[CTX.cond];
+ const l1=[[k.data&&fData(dt),k.hora&&fHora(dt,1),k.dia&&DIAS[dt.getDay()].slice(0,3)].filter(Boolean).join(' '),k.cond&&cond&&cond.cod+' '+cond.nome,k.local&&CTX.local,k.tipo&&[CTX.tipo,CTX.etapa].filter(Boolean).join(' · '),k.obs&&CTX.obs].filter(Boolean);
  const e=k.end?(ENDR.txt&&POS&&ENDR.lat!=null&&dist(ENDR,POS)<150?ENDR.txt:(cond&&cond.end)||''):'';
- const l2=[k.gps&&(POS?'GPS '+fC(POS)+(k.precisao?' ±'+Math.round(POS.acc)+' m':''):'GPS sem sinal'),e,k.resp&&respNome()&&'Resp.: '+respNome()+(USER&&USER.funcao?' ('+USER.funcao+')':''),k.codigo&&codigo&&'Cód. '+codigo,horaRede&&'hora conferida',k.logo&&'PAIVA'].filter(Boolean).join('  |  ');
- const x=Math.round(fs*.22)+px,w=W-x-px;c.textBaseline='middle';
- const ajusta=(t,peso,f0)=>{c.font=peso+' '+f0+'px '+F;const k=Math.max(.62,Math.min(1,w/c.measureText(t).width));c.font=peso+' '+Math.round(f0*k)+'px '+F}; // encolhe para caber tudo; só corta se ficar pequeno demais
- c.fillStyle='#fff';ajusta(l1,'700',fs);c.fillText(cabe(c,l1,w),x,H+bh*.32);
- c.fillStyle='#cfe0d4';ajusta(l2,'500',Math.round(fs*.86));c.fillText(cabe(c,l2,w),x,H+bh*.72);c.restore()}
+ const l2=[k.gps&&(POS?'GPS '+fC(POS)+(k.precisao?' ±'+Math.round(POS.acc)+' m':''):'GPS sem sinal'),e,k.resp&&respNome()&&'Resp.: '+respNome()+(USER&&USER.funcao?' ('+USER.funcao+')':''),k.codigo&&codigo&&'Cód. '+codigo,horaRede&&'hora conferida'].filter(Boolean);
+ return [l1,l2]}
+/* encaixa as partes (negrito: data, condomínio, local, tipo, obs; normal: GPS, endereço, resp., código) em linhas corridas, separadas por " | ".
+   Parte que sozinha não cabe quebra por palavra. Nunca corta texto. */
+function rodLinhas(c,segs,f1,f2,w,w1){const fo=b=>(b?'700 '+f1:'500 '+f2)+'px '+RF,m=(t,b)=>{c.font=fo(b);return c.measureText(t).width};
+ const sep=m('  |  ',0),esp=m(' ',0),L=[];let cur=[],cw=0;
+ const poe=(t,b,cont)=>{const tw=m(t,b),j=cur.length?(cont?esp:sep):0;if(cur.length&&cw+j+tw>(L.length?w:w1)){L.push(cur);cur=[];cw=0;cur.push({t,b,cont:false});cw=tw;return}cur.push({t,b,cont});cw+=j+tw};
+ for(const s of segs){if(m(s.t,s.b)<=(L.length?w:w1)){poe(s.t,s.b,false);continue}
+  s.t.split(' ').forEach((pal,n)=>poe(pal,s.b,n>0))}
+ if(cur.length)L.push(cur);return L}
+/* faixa de 3 linhas; a letra diminui até tudo caber. Se nem no mínimo couber, a faixa ganha linhas (nada é cortado). */
+function rodLayout(W,dt,codigo){const fs0=Math.max(30,W/1080*30*AJ.tam),bar=Math.max(4,Math.round(fs0*.22)),px=Math.round(fs0*.6),w=W-bar-2*px,[a,b]=rodTextos(dt,codigo);
+ const segs=a.map(t=>({t,b:1})).concat(b.map(t=>({t,b:0})));let r;const lgH=AJ.campos.logo&&LOGO.naturalWidth?Math.round(fs0*1.05):0,lgW=lgH?Math.round(lgH*LOGO.naturalWidth/LOGO.naturalHeight):0;
+ for(let k=1;k>=.4;k-=.03){const f1=Math.round(fs0*k),f2=Math.round(fs0*.88*k);r={f1,f2,L:rodLinhas(rodMed,segs,f1,f2,w,w-(lgW?lgW+px:0))};if(r.L.length<=3)break}
+ const n=Math.max(3,r.L.length),lh=Math.round(r.f1*1.3),bh=Math.max(Math.round(fs0*1.3*3+fs0*.9),lh*n+Math.round(fs0*.9));
+ return Object.assign(r,{fs0,bar,px,lh,bh,n,lgW,lgH})}
+/* vidro: a base da própria imagem, desfocada (reduz e amplia), escurecida, com a colmeia por cima */
+const rodTmp=document.createElement('canvas');let rodHex=null,rodHexK=0;
+function colmeia(c,x,y,w,h,r){r=Math.round(r);if(!rodHex||rodHexK!==r){rodHexK=r;const tw=Math.round(Math.sqrt(3)*r),th=3*r;rodHex=document.createElement('canvas');rodHex.width=tw;rodHex.height=th;const g=rodHex.getContext('2d');
+  g.strokeStyle='rgba(143,181,155,.18)';g.lineWidth=Math.max(1,r/12);const hx=(cx,cy)=>{g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;g[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}g.closePath();g.stroke()};
+  hx(0,0);hx(tw,0);hx(tw/2,1.5*r);hx(0,3*r);hx(tw,3*r);hx(tw/2,-1.5*r);hx(tw/2,4.5*r)}
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);c.fillStyle=c.createPattern(rodHex,'repeat');c.fillRect(0,0,w,h);c.restore()}
+function rodFundo(c,W,H,bh,fs){c.fillStyle='#1F2226';c.fillRect(0,H,W,bh);
+ try{const sh=Math.min(H,bh);rodTmp.width=48;rodTmp.height=Math.max(4,Math.round(48*bh/W));const t=rodTmp.getContext('2d');t.drawImage(c.canvas,0,H-sh,W,sh,0,0,rodTmp.width,rodTmp.height);
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(rodTmp,0,H,W,bh)}catch(e){}
+ c.fillStyle='rgba(23,25,28,.74)';c.fillRect(0,H,W,bh);
+ colmeia(c,0,H,W,bh,Math.max(8,Math.round(fs*.55)));
+ const g=c.createLinearGradient(0,H,0,H+bh);g.addColorStop(0,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,.18)');c.fillStyle=g;c.fillRect(0,H,W,bh)}
+const faixaAlt=W=>rodLayout(W,new Date(),'PC-0000-0000').bh;
+function carimboRodape(c,W,H,dt,codigo){const L=rodLayout(W,dt,codigo),bh=Math.max(L.bh,c.canvas.height-H),fs=L.fs0,fo=b=>(b?'700 '+L.f1:'500 '+L.f2)+'px '+RF;
+ c.save();rodFundo(c,W,H,bh,fs);c.fillStyle='#114722';c.fillRect(0,H,W,Math.max(2,Math.round(fs*.12)));c.fillStyle='#8FB59B';c.fillRect(0,H,L.bar,bh);
+ if(L.lgW){const m=Math.round(fs*.35);c.globalAlpha=.95;c.drawImage(LOGO,W-L.px-L.lgW,H+m,L.lgW,L.lgH);c.globalAlpha=1}
+ let y=H+Math.round((bh-L.lh*L.L.length)/2)+L.lh/2;c.textBaseline='middle';
+ for(const lin of L.L){let x=L.bar+L.px;lin.forEach((it,n)=>{if(n){c.font=fo(0);const sp=it.cont?' ':'  |  ';c.fillStyle='#8FB59B';if(!it.cont)c.fillText(sp,x,y);x+=c.measureText(sp).width}
+   c.font=fo(it.b);c.fillStyle=it.b?'#fff':'#cfe0d4';c.fillText(it.t,x,y);x+=c.measureText(it.t).width});y+=L.lh}
+ c.restore()}
 function carimbo(c,W,H,dt,codigo){if(AJ.modelo==='rodape'){carimboRodape(c,W,H,dt,codigo);return}
  const s=Math.max(.42,Math.min(W,H)/1080)*AJ.tam,m=Math.round(22*s),F='"DM Sans",system-ui,Arial,sans-serif',k=AJ.campos;
  const {L,foot}=dadosMarca(dt,codigo);c.save();c.textBaseline='alphabetic';
  if(AJ.modelo==='minimo'){const cond=CONDS[CTX.cond];
   const t=[k.data&&fData(dt),k.hora&&fHora(dt,1),k.cond&&cond&&cond.nome,k.gps&&POS&&fC(POS),k.codigo&&codigo].filter(Boolean).join('  ·  ');
-  c.font='700 '+Math.round(26*s)+'px '+F;const w=Math.min(c.measureText(t).width,W-2*m-20*s),bh=46*s;
+  c.font='700 '+Math.round(26*s)+'px '+F;const ls=wrap(c,t,W-2*m-20*s),w=Math.max(...ls.map(l=>c.measureText(l).width)),lh2=Math.round(34*s),bh=Math.round(12*s)+lh2*ls.length;
   const x=AJ.pos==='br'?W-m-w-20*s:m,y=AJ.pos==='tl'?m:H-m-bh;
-  c.fillStyle='rgba(15,17,19,.66)';c.fillRect(x,y,w+20*s,bh);c.fillStyle='#fff';c.fillText(t,x+10*s,y+32*s,W-2*m-20*s);c.restore();return}
+  c.fillStyle='rgba(15,17,19,.6)';c.fillRect(x,y,w+20*s,bh);colmeia(c,x,y,w+20*s,bh,Math.max(8,12*s));c.fillStyle='#fff';ls.forEach((l,i)=>c.fillText(l,x+10*s,y+Math.round(32*s)+i*lh2));c.restore();return}
  const faixa=AJ.modelo==='faixa',pw=faixa?W:Math.min(W-2*m,Math.round(820*s)),pd=Math.round(18*s),tw=pw-2*pd-10*s;
  const fs=Math.round(26*s),lh=Math.round(fs*1.3),rows=[];
- for(const l of L){c.font=(l.b?'700 ':'500 ')+fs+'px '+F;let ws=wrap(c,l.t,tw);if(l.o)ws=ws.slice(0,2);for(const w of ws)rows.push({t:w,b:l.b})}
- const big=Math.round((faixa?70:88)*s),head=(k.hora||k.data)?big+Math.round(12*s):0,ft=foot?Math.round(38*s):0;
+ for(const l of L){c.font=(l.b?'700 ':'500 ')+fs+'px '+F;for(const w of wrap(c,l.t,tw))rows.push({t:w,b:l.b})}
+ const lgH=k.logo&&LOGO.naturalWidth?Math.round(30*s):0,lgW=lgH?Math.round(lgH*LOGO.naturalWidth/LOGO.naturalHeight):0;
+ c.font='700 '+Math.round(19*s)+'px '+F;const fts=foot?wrap(c,foot,tw):[];
+ const big=Math.round((faixa?70:88)*s),head=(k.hora||k.data)?big+Math.round(12*s):(lgH?lgH+Math.round(10*s):0),ft=fts.length?Math.round(38*s)+(fts.length-1)*Math.round(26*s):0;
  const ph=pd+head+rows.length*lh+ft+pd*.5;
  const x=faixa?0:(AJ.pos==='br'?W-m-pw:m),y=faixa?H-ph:(AJ.pos==='tl'?m:H-m-ph);
- c.fillStyle='rgba(15,17,19,.62)';c.fillRect(x,y,pw,ph);c.fillStyle='#8FB59B';c.fillRect(x,y,Math.max(4,6*s),ph);
+ c.fillStyle='rgba(15,17,19,.6)';c.fillRect(x,y,pw,ph);colmeia(c,x,y,pw,ph,Math.max(8,14*s));c.fillStyle='#8FB59B';c.fillRect(x,y,Math.max(4,6*s),ph);
+ if(lgW){c.globalAlpha=.95;c.drawImage(LOGO,x+pw-pd-lgW,y+Math.round(pd*.7),lgW,lgH);c.globalAlpha=1}
  let cy=y+pd;const lx=x+pd+10*s;
- if(head){c.fillStyle='#fff';c.font='800 '+big+'px '+F;let hx=lx;
+ if(head&&(k.hora||k.data)){c.fillStyle='#fff';c.font='800 '+big+'px '+F;let hx=lx;
   if(k.hora){const ht=fHora(dt);c.fillText(ht,lx,cy+big*.86);hx=lx+c.measureText(ht).width+16*s;
    c.font='700 '+Math.round(30*s)+'px '+F;c.fillStyle='#8FB59B';c.fillText(':'+pad(dt.getSeconds()),hx-6*s,cy+big*.86);hx+=c.measureText(':00').width+10*s;
    c.fillStyle='#8FB59B';c.fillRect(hx,cy+big*.12,Math.max(2,4*s),big*.78);hx+=20*s}
   c.fillStyle='#fff';c.font='700 '+Math.round(31*s)+'px '+F;if(k.data)c.fillText(fData(dt),hx,cy+big*.45);
-  c.font='500 '+Math.round(25*s)+'px '+F;c.fillStyle='#dbe8de';if(k.dia)c.fillText(DIAS[dt.getDay()],hx,cy+big*.84);cy+=head}
+  c.font='500 '+Math.round(25*s)+'px '+F;c.fillStyle='#dbe8de';if(k.dia)c.fillText(DIAS[dt.getDay()],hx,cy+big*.84)}
+ cy+=head;
  for(const r of rows){c.fillStyle='#fff';c.font=(r.b?'700 ':'500 ')+fs+'px '+F;c.fillText(r.t,lx,cy+fs);cy+=lh}
- if(foot){c.font='700 '+Math.round(19*s)+'px '+F;c.fillStyle='#8FB59B';c.fillText(foot,lx,cy+Math.round(27*s),pw-2*pd)}
+ if(fts.length){c.font='700 '+Math.round(19*s)+'px '+F;c.fillStyle='#8FB59B';fts.forEach((t,i)=>c.fillText(t,lx,cy+Math.round(27*s)+i*Math.round(26*s)))}
  c.restore()}
 
 /* ---------- desenho contínuo (o que você vê é o que grava) ---------- */
@@ -819,7 +861,7 @@ const ALF=[
  {k:'camera permiss bloque permit preta abre acesso negad',t:'Câmera bloqueada',r:'<b>Android (Chrome):</b> toque no cadeado ao lado do endereço › Permissões › Câmera e Local = Permitir.<br><b>iPhone:</b> Ajustes › Apps › Safari › Câmera e Localização = Permitir.<br>Na primeira vez, escolha <b>Permitir</b> (não "Somente desta vez").'},
  {k:'frontal traseir trocar virar selfie',t:'Trocar câmera',r:'Use o botão da <b>câmera com a seta</b>, no topo, para alternar entre a câmera traseira e a frontal.'},
  {k:'lantern flash luz escur',t:'Lanterna',r:'Toque no botão da <b>lanterna</b>, no topo. Alguns aparelhos não liberam a lanterna pelo navegador; nesse caso o app avisa.'},
- {k:'zoom aproxim',t:'Zoom',r:'Quando a câmera permite, aparecem botões de zoom logo acima da barra de baixo.'},
+ {k:'zoom aproxim',t:'Zoom',r:'Quando a câmera permite, aparecem botões de zoom na lateral direita da imagem.'},
  {k:'login pin senha entrar esquec usuario sair acesso trocar email',t:'Entrar e trocar usuário',r:'Entre com o seu <b>e-mail</b> cadastrado na Central de cadastros e permissões. O nome e o cargo aparecem sozinhos. Para trocar de pessoa no aparelho, toque no seu nome no alto da tela e depois em <b>Trocar usuário</b>. Sem cadastro na Central, a câmera não abre.'},
  {k:'apag exclu delet compartilh whatsapp mandar',t:'Apagar ou compartilhar',r:'Abra a foto na <b>galeria</b>. Use <b>Enviar</b> para compartilhar (WhatsApp, e-mail) ou <b>Apagar daqui</b>. O app só deixa apagar depois que o arquivo chegou ao Drive.'},
  {k:'codigo pc verific autentic hora conferid fraude',t:'Código e hora conferida',r:'Cada registro recebe um <b>código único</b> (PC-XXXX-XXXX) e uma impressão digital do arquivo. A hora é conferida pela internet; se o relógio do aparelho estiver errado, o registro mostra.'},
@@ -964,8 +1006,8 @@ async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{c
  try{const j=await acessoLocal(USER.email,null,true);if(j.fora){sairLocal('Seu acesso à câmera não está mais ativo. Fale com a equipe Paiva.',1);return}
   USER=j.u;grava('usuario',USER);userUI();aplicaCfg(filtraCfg(j.cfg))}catch(e){}}
 /* ajustes */
-const MODS=[['rodape','Duas linhas na base (padrão)'],['completo','Quadro sobre a imagem'],['minimo','Uma linha sobre a imagem']];
-const CAMPOS=[['hora','Hora'],['data','Data'],['dia','Dia da semana'],['cond','Condomínio'],['end','Endereço'],['local','Local'],['gps','Coordenadas'],['precisao','Precisão e altitude'],['tipo','Tipo'],['obs','Observação'],['resp','Responsável'],['codigo','Código de verificação'],['logo','Nome Paiva']];
+const MODS=[['rodape','Faixa na base, até 3 linhas (padrão)'],['completo','Quadro sobre a imagem'],['minimo','Resumo sobre a imagem']];
+const CAMPOS=[['hora','Hora'],['data','Data'],['dia','Dia da semana'],['cond','Condomínio'],['end','Endereço'],['local','Local'],['gps','Coordenadas'],['precisao','Precisão e altitude'],['tipo','Tipo'],['obs','Observação'],['resp','Responsável'],['codigo','Código de verificação'],['logo','Logo Paiva']];
 async function permUI(){const e=$('permTxt');if(!e)return;let st='';try{st=(await navigator.permissions.query({name:'camera'})).state}catch(x){}
  e.textContent=st==='granted'?'Câmera liberada para sempre neste aparelho.':st==='denied'?'Câmera bloqueada neste navegador: siga os passos abaixo.':'O navegador ainda pode perguntar. Na próxima vez, escolha Permitir.';e.className=st==='granted'?'ok':st==='denied'?'al':''}
 function ajUI(){permUI();$('mods').innerHTML=MODS.map(m=>'<label><input type="radio" name="mod" value="'+m[0]+'"'+(AJ.modelo===m[0]?' checked':'')+'>'+m[1]+'</label>').join('');
@@ -1018,8 +1060,12 @@ if(TAREFA_EXT){const b=document.createElement('div');b.id='tarExt';b.setAttribut
 (async()=>{if(SERVIDOR_URL&&TOKEN&&USER){$('pLogin').classList.remove('show');userUI()} /* já entrou neste aparelho: abre direto na câmera (Paiva, 01/01/2027) */
  ctxUI();tarefaCond();carregaConds();try{await abreDB();atualizaThumb();fila();nuvemUI()}catch(e){toast('Armazenamento indisponível: use "Salvar no aparelho"')}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ if(ler('atualizou',0)){grava('atualizou',0);setTimeout(()=>toast('Câmera atualizada: '+VERSAO),1500)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#disp .atomo').forEach(x=>x.pauseAnimations&&x.pauseAnimations());
  abreCam();iniciaGPS();sincHora();
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,10*60e3)}).catch(()=>{});
+ /* versão nova: o service worker novo assume sozinho e a página recarrega (nunca durante uma gravação) */
+ if(navigator.serviceWorker.controller){let rec2=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec2)return;rec2=true;const vai=()=>{if(gravando){setTimeout(vai,2000);return}grava('atualizou',1);location.reload()};vai()})}})();
 }
 </script>
 </body>
