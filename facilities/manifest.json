@@ -1,0 +1,32 @@
+{
+  "name": "Paiva Facilities - Controle de limpeza",
+  "short_name": "Paiva Facilities",
+  "description": "Registro de limpeza por adesivo com QR Code, com GPS, data e hora.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15181A",
+  "theme_color": "#15181A",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon-f2-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-f2-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-f2-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
