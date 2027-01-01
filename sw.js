@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir sem internet.
-const CACHE = 'camera-paiva-v10';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './condominios.json','./config.js'];
+const CACHE = 'camera-paiva-v12';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo-paiva.png','./config.js','./cimento.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

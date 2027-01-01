@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Câmera Paiva">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -168,22 +169,200 @@ textarea{min-height:70px}
 .alfIn input{flex:1}
 .alfIn .btn{flex:none}
 .avatar{width:38px;height:38px;border-radius:50%;border:1px solid var(--vidro);display:grid;place-items:center;color:var(--vidro);flex:none;font-weight:800}
+
+/* ===== Padrão Paiva v2 (31/12): mesmo desenho do Multas ===== */
+html,body{font-family:"DM Sans",Arial,system-ui,sans-serif}
+.top{position:relative;inset:auto;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:calc(var(--st) + 8px) clamp(10px,2vw,24px) 10px;background-color:var(--carvao);background-image:radial-gradient(circle at 82% 0,rgba(143,181,155,.13),transparent 55%),var(--tex);border-bottom:3px solid var(--verde);z-index:3}
+.top::after{content:"";position:absolute;inset:0 0 0 40%;pointer-events:none;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' fill='none' stroke='%238FB59B' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M10 22h8l4-6h14l4 6h8v22H10z'/%3E%3Ccircle cx='29' cy='32' r='6'/%3E%3Cpath d='M100 8c-7 0-12 5-12 12 0 9 12 22 12 22s12-13 12-22c0-7-5-12-12-12z'/%3E%3Ccircle cx='100' cy='20' r='4'/%3E%3Ccircle cx='32' cy='100' r='14'/%3E%3Cpath d='M32 92v8l6 4'/%3E%3Crect x='86' y='84' width='28' height='34' rx='2'/%3E%3Cpath d='M92 100l5 5 10-11'/%3E%3C/svg%3E") 0 0/140px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%);mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.top>*{position:relative;z-index:1}
+.brandrow{display:flex;align-items:center;gap:12px;flex:1 1 280px}
+.brandrow .logo{height:26px;width:auto;display:block}
+.brandrow .app{font-weight:800;font-size:15px;line-height:1.1;padding-left:12px;border-left:1px solid rgba(143,181,155,.4);white-space:nowrap}
+.brandrow .app small{display:block;font-size:10px;letter-spacing:.18em;color:var(--vidro);font-weight:700}
+.brandrow .sp{flex:1}
+.user{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 5px;border:1px solid rgba(143,181,155,.45);color:#fff;font-size:13px;font-weight:600;max-width:46vw}
+.user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.user em{font-style:normal;font-weight:500;color:var(--vidro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user em:not(:empty)::before{content:'· ';color:#8A8D91}
+.user i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--verde);border:1px solid var(--vidro);font-size:12px;font-weight:800;letter-spacing:.04em;flex:none}
+.user:hover{background:rgba(143,181,155,.12)}
+.ctlrow{display:flex;align-items:center;gap:6px;flex:1 1 460px}
+.ic{width:44px;height:44px;border-radius:0;background:rgba(255,255,255,.04);border:1px solid rgba(143,181,155,.45);color:#ECEDEB;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s,border-color .15s}
+.ic svg{stroke-width:1.75}
+.ic:hover{background:rgba(143,181,155,.14);border-color:var(--vidro)}
+.ic.on{background:var(--verde);border-color:var(--vidro);color:#fff}
+#bMarca:not(.on)::after{background:#E0796B}
+.chip{border-radius:0}
+.chip.ctx{height:44px;background:#F8F8F6;color:#2B2E33;border:0;border-left:4px solid var(--verde);font-weight:700;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.chip.ctx svg{stroke:var(--verde);flex:none}#pTar .acts{flex-direction:column}#pTar .acts>*{width:100%}
+.chip.ctx::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--grafite);border-bottom:2px solid var(--grafite);transform:rotate(45deg) translateY(-3px)}
+.chip.ctx:hover{background:#fff}
+.gps,.nuvem{top:10px}
+.rec{top:40px}
+.gps,.nuvem,.rec{border-radius:0}
+.toast{top:calc(var(--st) + 130px)}
+.bar{border-top:3px solid var(--verde);padding:10px clamp(14px,3vw,40px) calc(var(--sb) + 14px)}
+.modos{width:max-content;margin:0 auto 12px;gap:0;border:1px solid rgba(143,181,155,.45);letter-spacing:.16em}
+.modos button{opacity:1;color:#C4C8C4;padding:8px 24px;border:0;font-weight:800}
+.modos button.on{background:var(--verde);color:#fff}
+.ctrl{max-width:520px;margin:0 auto}
+#gal{width:58px;height:58px;border-radius:0;border:1px solid var(--vidro)}
+#disp{width:80px;height:80px;border:4px solid #fff;box-shadow:0 0 0 3px var(--verde),0 0 0 4px rgba(143,181,155,.7)}
+#disp i{width:62px;height:62px;background:#fff}
+.ic.tar{width:64px;height:58px;border-radius:0;border-color:var(--vidro);color:#fff;background:rgba(17,71,34,.35);gap:3px}
+.ic.tar svg{stroke:var(--vidro)}
+.ic.tar.on{background:var(--verde)}
+#pos{border-radius:0}#pos img{border-radius:0}
+#bGerar,.gerar{border-radius:0}
+.pn header button{border-radius:0;border-color:rgba(143,181,155,.6)}
+.pn header button:hover{background:rgba(143,181,155,.14)}
+.pn header .hlogo{height:20px;width:auto;display:block;opacity:.95}
+.pn .cnt{padding:clamp(12px,2.5vw,32px)}
+.pn .cnt>.cx,.pn .cnt>#alfLog,.pn .cnt>.grade,.pn .cnt>div{max-width:860px;margin-left:auto;margin-right:auto}
+.btn,input,select,textarea,.pri-op button,.sugs button,.grade button{border-radius:0}
+.cnt .btn:hover{background:var(--nevoa)}.cnt .btn.pri:hover{background:#0d3a1b}
+@media(min-width:900px){.brandrow{flex:0 0 auto}.user{max-width:360px}}@media(max-width:560px){.brandrow .app,.user em{display:none}.user span{max-width:26vw}.ctlrow{flex-basis:100%}.brandrow .ic{width:40px;height:40px}}
+@media(max-width:360px){.ctlrow .ic{width:40px;height:40px}}
+@media (orientation:landscape) and (max-height:520px){#app{flex-direction:column}.top{padding-top:6px;padding-bottom:6px}.brandrow{flex:0 1 auto}}
+/* login */
+#pLogin{background-color:var(--carvao);background-image:radial-gradient(circle at 50% 0,rgba(143,181,155,.16),transparent 60%),var(--tex)}
+#pLogin .lg{flex:1;display:grid;place-items:center;padding:calc(var(--st) + 20px) 16px calc(var(--sb) + 20px);overflow:auto}
+.lgCard{width:min(440px,100%);box-shadow:0 18px 50px rgba(0,0,0,.5);outline:1px solid rgba(143,181,155,.35);outline-offset:4px}
+.lgHead{position:relative;padding:22px 22px 18px;background-color:#17191C;background-image:radial-gradient(ellipse at 85% 0,rgba(143,181,155,.16),transparent 60%),var(--tex);border-bottom:3px solid var(--verde)}
+.lgLogo{height:34px;width:auto;display:block;margin-bottom:18px}
+.lgT{display:flex;align-items:center;gap:12px}
+.lgT .tema{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--vidro);display:grid;place-items:center;color:#fff;flex:none}
+.lgT small{display:block;font-size:11px;letter-spacing:.18em;color:var(--vidro);font-weight:700}
+.lgT h2{margin:0;font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.02em;color:#fff}
+.lgBody{background-color:#fff;padding:20px 22px 22px;color:#2B2E33;position:relative}
+.lgBody::before{content:"";position:absolute;left:22px;top:0;width:28px;height:3px;background:var(--verde)}
+.lgBody label{color:#494C52;margin-top:4px}
+.lgBody input{background:#fff;color:#2B2E33;border:1px solid #B9BBB8;min-height:52px}
+.lgBody input:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+.lgBody #lPinBox{margin-top:10px}
+.lgBody .btn.pri{width:100%;margin-top:16px;min-height:54px;font-size:17px;background:var(--verde);border-color:var(--verde)}
+.lgBody .btn.pri:hover{background:#0d3a1b}
+.lgBody .nota{color:#5C6065}
+#lMsg.al{color:#9E3A2F;font-weight:600}
+/* ===== Padrão Paiva HUD (01/01/2027): mesmo visual da Base mestre (cimento escuro, colmeia, placas de canto cortado, luz verde) ===== */
+:root{--cq:url("cimento.jpg");--hex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0v8L0 16.2v16.1l14 8.1v8.1M14 8l14 8.2v16.1l-14 8.1' fill='none' stroke='%23fff' stroke-opacity='.07'/%3E%3C/svg%3E");
+ --circ:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='90' fill='none' stroke='%238FB59B' stroke-width='1'%3E%3Cpath d='M0 30h120l14 14h90l10-10h70M40 62h150l12-12h60l16 16h120M260 20h60l12 12h80l14-14h100M300 76h90l10-10h120' stroke-opacity='.35'/%3E%3Cg fill='%238FB59B' stroke='none' fill-opacity='.7'%3E%3Ccircle cx='134' cy='44' r='2'/%3E%3Ccircle cx='202' cy='50' r='2'/%3E%3Ccircle cx='332' cy='32' r='2'/%3E%3Ccircle cx='400' cy='66' r='2'/%3E%3Ccircle cx='494' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E");
+ --tex:linear-gradient(180deg,rgba(14,17,19,.55),rgba(14,17,19,.78)),var(--cq);--pl:linear-gradient(180deg,#30363A,#191D20);--plb:rgba(150,172,180,.55);--vl:#4CCB85}
+html,body{background:#15181A}
+/* placa de canto cortado (botões) */
+.ic,.user,.btn,.modos button,#gal,.pn header button,.pri-op button,.sugs button{--c:8px;--bd:var(--plb);position:relative;border:1px solid var(--bd)!important;border-radius:0!important;background:linear-gradient(135deg,var(--bd) calc(var(--c)*.7071 + 1px),transparent calc(var(--c)*.7071 + 1.6px)) 0 0/var(--c) var(--c) no-repeat border-box,linear-gradient(315deg,var(--bd) calc(var(--c)*.7071 + 1px),transparent calc(var(--c)*.7071 + 1.6px)) 100% 100%/var(--c) var(--c) no-repeat border-box,var(--pl)!important;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));color:#E2E8E5;transition:filter .2s}
+.ic:hover,.user:hover,.btn:hover,.modos button:hover,.pn header button:hover{filter:brightness(1.22);background-color:transparent}
+.cnt .btn:hover,.cnt .btn.pri:hover,.lgBody .btn.pri:hover{background-color:transparent}
+.ic.on,.btn.pri,.modos button.on,.lgBody .btn.pri,.ic.tar.on{--bd:var(--vl);background:linear-gradient(135deg,var(--bd) calc(var(--c)*.7071 + 1px),transparent calc(var(--c)*.7071 + 1.6px)) 0 0/var(--c) var(--c) no-repeat border-box,linear-gradient(315deg,var(--bd) calc(var(--c)*.7071 + 1px),transparent calc(var(--c)*.7071 + 1.6px)) 100% 100%/var(--c) var(--c) no-repeat border-box,linear-gradient(90deg,#6FE3A0 4px,transparent 4px) border-box,var(--hex),linear-gradient(180deg,#1F7B47,#0E4124)!important;color:#fff!important;box-shadow:none}
+.btn{text-transform:uppercase;letter-spacing:.06em;font-size:13.5px;font-weight:700}
+.btn.warn{--bd:#B9655B;color:#F3C1B9}
+.ic.tar{--bd:#3FA56C}
+.ic{color:#DCE6E0}.ic svg{filter:drop-shadow(0 0 4px rgba(143,181,155,.25))}
+/* cabeçalho: cimento + circuito + linha de luz */
+.top{background-color:#1C1F22!important;background-image:radial-gradient(120% 160% at 85% -30%,rgba(47,107,69,.30),transparent 60%),linear-gradient(90deg,rgba(18,21,23,.78),rgba(18,21,23,.35)),var(--cq)!important;background-size:auto,auto,512px!important;border-bottom:2px solid var(--verde)!important;box-shadow:0 1px 0 rgba(143,181,155,.35),0 14px 30px -20px rgba(0,0,0,.8)}
+.top::after{inset:0 0 0 30%!important;opacity:.55!important;background:var(--circ) right center/520px 90px repeat-x!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.top::before,.bar::before,.pn header::before,.lgHead::before{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;z-index:2;background:linear-gradient(90deg,transparent,#8FB59B,transparent);animation:hudLn 6s ease-in-out infinite;opacity:.85;pointer-events:none}
+.bar::before{top:-3px;bottom:auto}
+@keyframes hudLn{0%,100%{transform:translateX(-55%)}50%{transform:translateX(55%)}}
+.brandrow .app{border-left-color:rgba(143,181,155,.35)}
+.brandrow .app small,.pn header .tt small,.lgT small{color:#B9D4C1!important;letter-spacing:.2em}
+.user{padding:0 14px 0 6px;min-height:44px;text-align:left}
+.user i{background:radial-gradient(circle at 50% 35%,#1F7B47,#0E4124);border:1px solid #6FE3A0;box-shadow:0 0 10px -2px rgba(111,227,160,.6)}
+.user em{color:#8FB59B}
+/* contexto: placa escura com barra verde acesa */
+.chip.ctx{--c:8px;background:linear-gradient(90deg,#6FE3A0 4px,transparent 4px),var(--hex),var(--pl)!important;color:#EEF2EF!important;border:1px solid rgba(76,203,133,.6)!important;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));box-shadow:none!important;padding-left:14px}
+.chip.ctx svg{stroke:#6FE3A0!important;filter:drop-shadow(0 0 5px rgba(111,227,160,.7))}
+.chip.ctx::after{border-color:#8FB59B!important}
+.chip.ctx:hover{filter:brightness(1.15)}
+.gps,.nuvem,.rec{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);background:rgba(16,19,22,.78)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);letter-spacing:.03em}
+.rec{background:#B42318!important}
+.zoom button{background:rgba(16,19,22,.72);border-color:rgba(185,212,193,.35)}
+.zoom button.on{color:#6FE3A0;border-color:#4CCB85;box-shadow:0 0 12px -3px rgba(111,227,160,.8)}
+/* barra inferior com colmeia */
+.bar{position:relative;background-color:#1A1D20!important;background-image:var(--hex),linear-gradient(180deg,rgba(14,17,19,.55),rgba(14,17,19,.85)),var(--cq)!important;background-size:28px 48.5px,auto,512px!important;border-top:2px solid var(--verde)!important}
+.modos{border:0!important;gap:6px!important}
+.modos button{padding:8px 22px;font-size:12.5px;letter-spacing:.16em;--c:7px}
+#gal{--c:8px;background-size:cover!important;background-position:center!important}
+/* disparador em anel de luz */
+#disp{position:relative;border:2px solid rgba(207,230,214,.85)!important;box-shadow:0 0 0 5px rgba(17,71,34,.55),0 0 0 6px rgba(76,203,133,.7),0 0 24px 4px rgba(76,203,133,.35)!important}
+#disp::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:repeating-conic-gradient(rgba(143,181,155,.55) 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 45px,#000 46px,#000 50px,transparent 51px);mask:radial-gradient(circle,transparent 45px,#000 46px,#000 50px,transparent 51px);animation:hudGira 24s linear infinite;pointer-events:none}
+@keyframes hudGira{to{transform:rotate(360deg)}}
+#disp i{background:radial-gradient(circle at 50% 35%,#fff,#DCE6E0)!important}
+#disp.vid i{background:radial-gradient(circle at 50% 35%,#E0574A,#A51F15)!important}
+/* painéis: cimento escuro + colmeia + vidro */
+.pn{background-color:#1A1D20!important;background-image:var(--hex),radial-gradient(80% 60% at 50% 0,rgba(47,107,69,.18),transparent 70%),var(--tex)!important;background-size:28px 48.5px,auto,auto,512px!important;color:#E6EBE8}
+.pn header{background-color:#1C1F22!important;background-image:radial-gradient(120% 160% at 85% -30%,rgba(47,107,69,.30),transparent 60%),linear-gradient(90deg,rgba(18,21,23,.8),rgba(18,21,23,.4)),var(--cq)!important;background-size:auto,auto,512px!important;border-bottom:2px solid var(--verde)!important;overflow:hidden}
+.pn header::after{content:"";position:absolute;inset:0 0 0 40%;background:var(--circ) right center/520px 90px repeat-x;opacity:.45;-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%);mask-image:linear-gradient(90deg,transparent,#000 50%);pointer-events:none}
+.pn header>*{position:relative;z-index:1}
+.pn header .tema,.lgT .tema{border-color:rgba(143,181,155,.85)!important;background:rgba(17,71,34,.3);box-shadow:0 0 18px -4px rgba(143,181,155,.75),inset 0 0 12px rgba(143,181,155,.18);color:#E6F2EA!important}
+.pn header button{min-height:42px;padding:0 14px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;--c:7px}
+.cx{position:relative;background:rgba(22,26,29,.72)!important;border:1px solid rgba(185,212,193,.2)!important;box-shadow:0 18px 36px -22px rgba(0,0,0,.8);padding:6px 16px 16px!important}
+.cx::before,.cx::after{content:"";position:absolute;width:14px;height:14px;border:0 solid #8FB59B;opacity:.9;pointer-events:none}
+.cx::before{top:6px;left:6px;border-width:2px 0 0 2px}.cx::after{bottom:6px;right:6px;border-width:0 2px 2px 0}
+.cx h3{color:#CFE6D6!important;letter-spacing:.18em}
+.cx h3 svg{filter:drop-shadow(0 0 4px rgba(143,181,155,.6))}
+label{color:#AEB4B0}
+input,select,textarea{background:#15191B!important;color:#EEF0EE!important;border:1px solid rgba(185,212,193,.32)!important;border-radius:0!important;color-scheme:dark}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(111,227,160,.6)!important;border-color:#4CCB85!important}
+select option,select optgroup{background:#15191B}
+.grade button{border:1px solid rgba(185,212,193,.25);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.dia{color:#B9D4C1}
+#verInfo{background:rgba(16,19,22,.94)!important;border-top:1px solid rgba(76,203,133,.35)!important}
+/* login: tela de entrada HUD */
+#pLogin{background-color:#15181A!important;background-image:radial-gradient(60% 50% at 50% 38%,rgba(47,107,69,.22),transparent 70%),var(--hex),var(--tex)!important;background-size:auto,28px 48.5px,auto,512px!important}
+#pLogin .lg{position:relative}
+#pLogin .lg::before,#pLogin .lg::after{content:"";position:absolute;left:50%;top:50%;width:min(720px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+#pLogin .lg::before{background:repeating-conic-gradient(rgba(143,181,155,.35) 0 1.2deg,transparent 1.2deg 9deg);-webkit-mask:radial-gradient(circle,transparent 60%,#000 60.5%,#000 62.5%,transparent 63%);mask:radial-gradient(circle,transparent 60%,#000 60.5%,#000 62.5%,transparent 63%);animation:hudGiraC 60s linear infinite}
+#pLogin .lg::after{background:radial-gradient(circle,transparent 55%,rgba(143,181,155,.22) 55.3%,transparent 55.8%),radial-gradient(circle,transparent 67%,rgba(143,181,155,.12) 67.2%,transparent 67.6%)}
+@keyframes hudGiraC{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lgCard{position:relative;z-index:1;outline:0!important;box-shadow:0 24px 60px -20px rgba(0,0,0,.9),0 0 0 1px rgba(185,212,193,.22)!important;background:rgba(20,23,26,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.lgCard::before,.lgCard::after{content:"";position:absolute;width:18px;height:18px;border:0 solid #8FB59B;z-index:3;pointer-events:none}
+.lgCard::before{top:10px;right:10px;border-width:2px 2px 0 0}.lgCard::after{bottom:10px;left:10px;border-width:0 0 2px 2px}
+.lgHead{background-color:#1C1F22!important;background-image:radial-gradient(120% 160% at 85% -30%,rgba(47,107,69,.32),transparent 60%),var(--circ),linear-gradient(90deg,rgba(18,21,23,.8),rgba(18,21,23,.45)),var(--cq)!important;background-size:auto,520px 90px,auto,512px!important;background-position:0 0,right 60%,0 0,0 0!important;border-bottom:2px solid var(--verde)!important;overflow:hidden}
+.lgT h2{text-shadow:0 0 24px rgba(143,181,155,.35)}
+.lgBody{background:transparent!important;color:#E6EBE8!important}
+.lgBody::before{background:linear-gradient(90deg,#6FE3A0,transparent)!important;width:60px!important}
+.lgBody label{color:#AEB4B0!important}
+.lgBody input{background:#15191B!important;color:#EEF0EE!important;border-color:rgba(185,212,193,.35)!important}
+.lgBody .btn.pri{--c:10px;font-size:15px;letter-spacing:.14em}
+.lgBody .nota{color:#9AA39D!important}
+#lMsg.al{color:#F0B8AE!important}
+@media(prefers-reduced-motion:reduce){.top::before,.bar::before,.pn header::before,.lgHead::before,#disp::before,#pLogin .lg::before{animation:none!important}}
+/* HUD: conteúdo dos painéis escuro (substitui a folha clara) */
+.pn .cnt{margin:0!important;background:transparent!important;outline:0!important;box-shadow:none!important;color:#E6EBE8!important}
+.cnt .cx{background:rgba(22,26,29,.78)!important}
+.cnt .cx::before{left:6px!important;top:6px!important;width:14px!important;height:14px!important;background:none!important}
+.cnt .cx h3,.cnt .dia,.cnt .ok,.cnt .tag.tf,.cnt a{color:#9FD0B4!important}
+.cnt label,.cnt .chk label{color:#C4CAC6!important}
+.cnt .nota{color:#9AA39D!important}
+.cnt .al{color:#F0B8AE!important}
+.cnt .pend{color:#F4D68A!important;background:rgba(230,180,60,.12)!important}
+.cnt input,.cnt select,.cnt textarea{background:#15191B!important;color:#EEF0EE!important;border-color:rgba(185,212,193,.32)!important}
+.cnt select option,.cnt select optgroup{background:#15191B!important;color:#EEF0EE!important}
+.cnt .btn:not(.pri):not(.warn),.cnt .pri-op button:not(.on),.sugs button{color:#E2E8E5!important}
+.cnt .btn.warn{color:#F3C1B9!important}
+.cnt .pri-op button.on{--bd:var(--vl);background:linear-gradient(90deg,#6FE3A0 4px,transparent 4px),linear-gradient(180deg,#1F7B47,#0E4124)!important;color:#fff!important}
+.cnt .pri-op button[data-p=Urgente].on{--bd:#D9766B;background:linear-gradient(180deg,#8E2A20,#5A1812)!important}
+.msg.alf{background:rgba(22,26,29,.85)!important;color:#E6EBE8!important;border-color:rgba(185,212,193,.25)!important;border-left-color:#4CCB85!important}
+.msg.alf b.q{color:#9FD0B4!important}
+.msg.eu{background:linear-gradient(135deg,#1F7B47,#0E4124)!important;border:1px solid #4CCB85}
+.alfIn{background:rgba(16,19,22,.9)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <div id="vista">
-  <canvas id="tela"></canvas>
-  <video id="cam" playsinline muted autoplay></video>
-  <div class="top">
+ <header class="top">
+  <div class="brandrow"><img class="logo" src="logo-paiva.png" alt="Paiva Condomínios" width="120" height="27"><span class="app"><small>CÂMERA PAIVA</small>Registro de campo</span><span class="sp"></span><button class="ic" id="bAlf" aria-label="Assistente Alfred" data-tip="Alfred: tire dúvidas sobre a câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h16v11H9.5L5 19v-4H3z"/><path d="M9 8.2a2 2 0 113 1.8c-.7.4-1 .8-1 1.6"/><path d="M11 13.2v.1"/></svg></button><button class="user" id="bUser" aria-label="Usuário e trocar usuário" data-tip="Seu usuário · trocar usuário"><i id="uAv">?</i><span id="uNome">Entrar</span><em id="uFunc"></em></button></div>
+  <div class="ctlrow">
    <button class="ic tl" id="bAj" aria-label="Ajustes da marca d'água" data-tip="Ajustes da marca d'água e da câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M16 6h3M3 16h3M10 16h9"/><circle cx="14" cy="6" r="2.2"/><circle cx="8" cy="16" r="2.2"/></svg></button>
    <button class="chip ctx" id="bCtx" title="Condomínio, local e ação do registro"><svg width="16" height="16" fill="none" stroke="#8FB59B" stroke-width="2"><path d="M8 1C5 1 3 3.3 3 6c0 4 5 9 5 9s5-5 5-9c0-2.7-2-5-5-5z"/></svg><span id="ctxTxt">Escolher condomínio</span></button>
-   <button class="ic" id="bAlf" aria-label="Assistente Alfred" data-tip="Alfred: tire dúvidas sobre a câmera"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h16v11H9.5L5 19v-4H3z"/><path d="M9 8.2a2 2 0 113 1.8c-.7.4-1 .8-1 1.6"/><path d="M11 13.2v.1"/></svg></button>
    <button class="ic on" id="bMarca" aria-label="Marca d'água ligada" aria-pressed="true" data-tip="Marca d'água ligada (toque para desligar)"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="18" height="18" rx="1.5"/><path d="M2 14.5h18M5 17.3h7M15 17.3h2"/><path d="M5 11.5l3.5-4 3 3 2-2 3.5 3"/></svg></button>
    <button class="ic" id="bTorch" aria-label="Lanterna" data-tip="Lanterna"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2h10v4l-2.5 3.5V20h-5V9.5L6 6z"/><path d="M6 6h10M11 12.5v2.5"/></svg></button>
    <button class="ic" id="bVira" aria-label="Trocar câmera" data-tip="Trocar câmera (frente / traseira)"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l2-3h6l2 3h4v12H2z"/><path d="M14.5 12a3.5 3.5 0 11-1.2-2.6"/><path d="M14.8 7.8v2.4h-2.4"/></svg></button>
   </div>
+ </header>
+ <div id="vista">
+  <canvas id="tela"></canvas>
+  <video id="cam" playsinline muted autoplay></video>
   <div class="gps" id="gpsTxt">Buscando GPS…</div>
   <div class="nuvem" id="nuvem"></div>
   <div class="rec" id="recTxt">● 00:00</div>
@@ -203,19 +382,16 @@ textarea{min-height:70px}
 </div>
 
 <!-- Entrar -->
-<section class="pn" id="pLogin">
- <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="4" y="9" width="12" height="9" rx="1.5"/><path d="M7 9V6a3 3 0 016 0v3"/></svg></span><div class="tt"><small>CÂMERA PAIVA</small><h2>Entrar</h2></div><span class="marca-p"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 23V3h9a7 7 0 010 14H9" fill="none" stroke="#8FB59B" stroke-width="3"/></svg><b>PAIVA<small>CONDOMÍNIOS</small></b></span></header>
- <div class="cnt">
-  <div class="cx">
-   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>SEU ACESSO</h3>
-   <div id="lNomeBox" hidden><label for="lNome">Seu nome</label><input id="lNome" autocomplete="name" maxlength="60" placeholder="Nome e sobrenome">
-   <label for="lFunc">Sua função</label><input id="lFunc" maxlength="40" placeholder="Ex.: zelador, supervisor" list="lFuncs"><datalist id="lFuncs"><option>Zelador</option><option>Assistente</option><option>Supervisor</option><option>Equipe Paiva</option></datalist>
-   <div class="acts"><button class="btn pri" id="bNome" style="flex:1;min-height:54px;font-size:17px">Começar</button></div>
-   <p class="nota">Seu nome sai na marca d'água de cada foto e vídeo como responsável. Fica guardado neste aparelho.</p></div>
-   <div id="lPinBox"><label for="lEmail">E-mail cadastrado na Central</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
-   <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números">
-   <div class="acts"><button class="btn pri" id="bEntrar" style="flex:1;min-height:54px;font-size:17px">Entrar</button></div>
-   <p class="nota" id="lMsg">Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.</p></div>
+<section class="pn show" id="pLogin">
+ <div class="lg">
+  <div class="lgCard">
+   <div class="lgHead"><img src="logo-paiva.png" alt="Paiva Condomínios" class="lgLogo" width="170" height="38"><div class="lgT"><span class="tema"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l2-3h6l2 3h4v12H2z"/><circle cx="11" cy="12.5" r="3.6"/></svg></span><div><small>CÂMERA PAIVA</small><h2>Entrar</h2></div></div></div>
+   <div class="lgBody">
+    <label for="lEmail">Seu e-mail (usuário)</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
+    <div id="lPinBox" hidden><label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números"></div>
+    <button class="btn pri" id="bEntrar">Entrar</button>
+    <p class="nota" id="lMsg">Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado.</p>
+   </div>
   </div>
  </div>
 </section>
@@ -288,9 +464,9 @@ textarea{min-height:70px}
  <header><span class="tema"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8"/></svg></span><div class="tt"><small>CÂMERA PAIVA</small><h2>Marca d'água e ajustes</h2></div><button data-fecha>Pronto</button></header>
  <div class="cnt">
   <div class="cx">
-   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>RESPONSÁVEL NA MARCA</h3>
+   <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="5" r="3"/><path d="M2 15c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg>SEU USUÁRIO</h3>
    <p id="aUser" style="margin:8px 0 0;font-weight:700"></p><p class="nota" style="margin-top:2px" id="aUserNota">Vem do seu usuário na Central de cadastros e permissões. Não é editável aqui.</p>
-   <div class="acts"><button class="btn" id="bSair">Sair deste aparelho</button></div>
+   <div class="acts"><button class="btn" id="bSair">Trocar usuário</button></div>
   </div>
   <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M4 10h6M4 7.5h4"/></svg>PRÉVIA AO VIVO</h3>
@@ -544,7 +720,7 @@ document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='AudioVolumeUp'
 
 /* ---------- gerar tarefa (elo com o sistema de tarefas) ---------- */
 // Endereço do sistema de tarefas: preenchido quando ele existir. Contrato em INTEGRACAO-TAREFAS.md
-const TAREFAS_URL=window.TAREFAS_URL||'';
+const TAREFAS_URL=window.TAREFAS_URL||'';const TAREFAS_APP='https://claude.ai/artifact/Wjbcu7B2pnG6FaHqK17Duc';
 let modoTar=false,posT=null,regTar=null,priTar='Média';
 const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.indexOf(t)>=0; // telas liberadas na Central
 function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREFA_EXT;$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
@@ -568,7 +744,11 @@ $('bCriaTar').onclick=async()=>{const r=regTar;if(!r)return;const tit=$('tTit').
   anexos:[{midiaId:r.id,tipo:r.tipo,codigo:r.codigo,quando:r.quando,sha256:r.sha256,arquivo:nome(r),marca:r.marca!==false,drive_url:r.drive_url||''}]};
  try{await salvaTar(t);r.tarefaId=t.id;const full=await pegaReg(r.id);if(full){full.tarefaId=t.id;await salvaReg(full)}}catch(e){toast('Não consegui guardar a tarefa');$('bCriaTar').disabled=false;return}
  $('pTar').classList.remove('show');$('pVer').classList.remove('show');
- fila();if(TAREFAS_URL){location.href=TAREFAS_URL+'#nova-da-camera-'+t.id}else toast(t.envio==='pendente'?'Tarefa criada com a foto. Enviando para a planilha de tarefas.':'Tarefa criada com a foto (guardada neste aparelho).')};
+ fila();if(TAREFAS_URL){location.href=TAREFAS_URL+'#nova-da-camera-'+t.id;return}
+ if(!(SERVIDOR_URL&&TOKEN)&&USER&&USER.tarefas){const d=new Date(r.quando),txt=['Tarefa da Câmera Paiva: '+tit,'Condomínio: '+(r.cond?r.cond+' · ':'')+(r.condNome||''),r.local?'Local: '+r.local:'','Prioridade: '+priTar,t.descricao?'Descrição: '+t.descricao:'','Registro: '+r.codigo+' · '+fData(d)+' '+fHora(d)+(r.lat!=null?' · GPS '+r.lat.toFixed(6)+', '+r.lon.toFixed(6):''),'Arquivo no aparelho: '+nome(r),'Por: '+respNome()].filter(Boolean).join('\n');
+  try{await navigator.clipboard.writeText(txt)}catch(e){}const w=window.open(TAREFAS_APP+'#nova','_blank');
+  toast(w?'Abri o Tarefas Paiva: cole o resumo (já copiado) e anexe a foto baixada':'Resumo copiado. Abra o Tarefas Paiva e cole na nova tarefa');return}
+ toast(t.envio==='pendente'?'Tarefa criada com a foto. Enviando para a planilha de tarefas.':'Tarefa criada com a foto (guardada neste aparelho).')};
 
 /* ---------- assistente Alfred (respostas sobre o sistema, sem internet) ---------- */
 const ALF=[
@@ -586,7 +766,7 @@ const ALF=[
  {k:'frontal traseir trocar virar selfie',t:'Trocar câmera',r:'Use o botão da <b>câmera com a seta</b>, no topo, para alternar entre a câmera traseira e a frontal.'},
  {k:'lantern flash luz escur',t:'Lanterna',r:'Toque no botão da <b>lanterna</b>, no topo. Alguns aparelhos não liberam a lanterna pelo navegador; nesse caso o app avisa.'},
  {k:'zoom aproxim',t:'Zoom',r:'Quando a câmera permite, aparecem botões de zoom logo acima da barra de baixo.'},
- {k:'login pin senha entrar esquec usuario sair acesso',t:'Login e PIN',r:'Entre com o <b>e-mail</b> e o <b>PIN</b> que a Paiva cadastrou na Central de cadastros e permissões. Esqueceu o PIN? Peça um novo à equipe Paiva. Para sair do aparelho: Ajustes › Sair deste aparelho.'},
+ {k:'login pin senha entrar esquec usuario sair acesso trocar email',t:'Entrar e trocar usuário',r:'Entre com o seu <b>e-mail</b> cadastrado na Central de cadastros e permissões. O nome e o cargo aparecem sozinhos. Para trocar de pessoa no aparelho, toque no seu nome no alto da tela e depois em <b>Trocar usuário</b>. Sem cadastro na Central, a câmera não abre.'},
  {k:'apag exclu delet compartilh whatsapp mandar',t:'Apagar ou compartilhar',r:'Abra a foto na <b>galeria</b>. Use <b>Enviar</b> para compartilhar (WhatsApp, e-mail) ou <b>Apagar daqui</b>. O app só deixa apagar depois que o arquivo chegou ao Drive.'},
  {k:'codigo pc verific autentic hora conferid fraude',t:'Código e hora conferida',r:'Cada registro recebe um <b>código único</b> (PC-XXXX-XXXX) e uma impressão digital do arquivo. A hora é conferida pela internet; se o relógio do aparelho estiver errado, o registro mostra.'},
  {k:'instal tela inicial icone aplicativ app atalho',t:'Instalar como aplicativo',r:'<b>Android:</b> menu ⋮ do Chrome › Adicionar à tela inicial.<br><b>iPhone:</b> Safari › Compartilhar › Adicionar à Tela de Início.<br>Depois é só abrir pelo ícone, como um aplicativo.'},
@@ -668,20 +848,40 @@ async function api(acao,dados){const r=await fetch(SERVIDOR_URL,{method:'POST',h
 function aplicaCfg(cfg){if(!cfg)return;CFG=cfg;grava('cfg',CFG);const o={};
  for(const c of cfg.condominios||[])o[c.cod]={cod:c.cod,nome:c.nome,end:c.end||'',gps:Array.isArray(c.gps)&&isFinite(c.gps[0])?{lat:+c.gps[0],lon:+c.gps[1]}:(c.gps&&isFinite(c.gps.lat)?{lat:+c.gps.lat,lon:+c.gps.lon}:null),raio:+c.raio||200};
  CONDS=o;grava('conds',CONDS);const ks=Object.keys(CONDS);if(ks.length===1)CTX.cond=ks[0];if(!CONDS[CTX.cond])CTX.cond='';grava('ctx',CTX);ctxUI();tarefaCond();autoCond()}
-function pedeLogin(msg){$('lMsg').textContent=msg||'Seu nome, sua função e os condomínios liberados vêm da Central de cadastros e permissões.';abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
-$('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin').value.trim();if(!email||!pin){$('lMsg').textContent='Informe e-mail e PIN.';return}
+function pedeLogin(msg,al){$('lPinBox').hidden=!$('lPin').value;$('lMsg').textContent=msg||'Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado.';$('lMsg').classList.toggle('al',!!al);abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
+/* acesso sem servidor: acesso.json cifrado; cada e-mail abre só o próprio cadastro (gerado da aba Usuarios, alimentada pela Central) */
+const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function sha(x){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function aesAbre(k,o){if(!(k instanceof CryptoKey))k=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},k,b64d(o.ct));return JSON.parse(new TextDecoder().decode(p))}
+async function acessoLocal(email,pin,renova){email=String(email||'').trim().toLowerCase();const r=await fetch('acesso.json',{cache:'no-store'});if(!r.ok)throw new Error('acesso '+r.status);const A=await r.json();
+ const rec=A.users[await sha(A.salt+'|'+email)];if(!rec)return{fora:true};
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(email),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64d(A.salt),iterations:A.it||150000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const u=await aesAbre(k,rec);if(u.pin&&!renova){if(!pin)return{precisaPin:true};if(await sha(email+'|'+pin)!==u.pin)return{erro:'PIN incorreto.'}}
+ const cfg=await aesAbre(b64d(u.dk),A.data);delete u.dk;delete u.pin;u.email=email;u.local=true;return{u,cfg}}
+function filtraCfg(cfg){const u=USER||{},cs=Array.isArray(u.condominios)?u.condominios:[];if(cs.indexOf('*')>=0||ehOp())return cfg;/* equipe interna escolhe qualquer condomínio; zelador fica nos dele */return Object.assign({},cfg,{condominios:(cfg.condominios||[]).filter(c=>cs.indexOf(c.cod)>=0)})}
+function userUI(){const n=USER&&USER.nome?String(USER.nome):'';const ps=n.split(/\s+/).filter(Boolean);$('uAv').textContent=ps.length?(ps[0][0]+(ps.length>1?ps[ps.length-1][0]:'')).toUpperCase():'?';
+ $('uNome').textContent=n?ps[0][0]+ps[0].slice(1).toLowerCase():'Entrar';$('uFunc').textContent=USER&&USER.funcao?USER.funcao:''}
+function sairLocal(msg,al){TOKEN='';USER=null;grava('token','');grava('usuario',null);CONDS={};grava('conds',CONDS);CFG=null;grava('cfg',null);userUI();document.querySelectorAll('.pn.show').forEach(x=>x.classList.remove('show'));pedeLogin(msg,al)}
+$('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin').value.trim();
+ if(!SERVIDOR_URL){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){pedeLogin('Digite o seu e-mail completo.',1);return}
+  $('bEntrar').disabled=true;$('lMsg').classList.remove('al');$('lMsg').textContent='Conferindo seu cadastro…';
+  try{const j=await acessoLocal(email,pin);
+   if(j.fora){pedeLogin('Este e-mail não tem acesso à Câmera Paiva. Peça o cadastro à equipe Paiva (Central de cadastros e permissões).',1);return}
+   if(j.precisaPin){$('lPinBox').hidden=false;$('lMsg').textContent='Digite o seu PIN.';$('lPin').focus();return}
+   if(j.erro){pedeLogin(j.erro,1);$('lPinBox').hidden=false;return}
+   USER=j.u;grava('usuario',USER);userUI();aplicaCfg(filtraCfg(j.cfg));$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0])}
+  catch(e){pedeLogin(navigator.onLine?'Não consegui conferir o cadastro. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.',1)}
+  finally{$('bEntrar').disabled=false}return}
+ if(!email){pedeLogin('Digite o seu e-mail.',1);return}
  $('bEntrar').disabled=true;$('lMsg').textContent='Conferindo…';
- try{const j=await api('login',{email,pin});if(!j.ok){$('lMsg').textContent=j.erro||'Não foi possível entrar.';return}
-  TOKEN=j.token;grava('token',TOKEN);USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
+ try{const j=await api('login',{email,pin});if(j.precisaPin){$('lPinBox').hidden=false;$('lMsg').textContent='Digite o seu PIN.';$('lPin').focus();return}if(!j.ok){$('lMsg').textContent=j.erro||'Não foi possível entrar.';$('lMsg').classList.add('al');return}
+  TOKEN=j.token;grava('token',TOKEN);USER=j.usuario;grava('usuario',USER);userUI();aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
  catch(e){$('lMsg').textContent=navigator.onLine?'Não consegui falar com o servidor. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.'}
  finally{$('bEntrar').disabled=false}};
-function pedeNome(msg){$('lNomeBox').hidden=false;$('lPinBox').hidden=true;$('pLogin').querySelector('h2').textContent='Quem está usando?';$('lNome').value=USER&&USER.nome||'';$('lFunc').value=USER&&USER.funcao||'';abre('pLogin');setTimeout(()=>$('lNome').focus(),200);if(msg)toast(msg)}
-$('bNome').onclick=()=>{const n=$('lNome').value.trim().replace(/\s+/g,' '),f=$('lFunc').value.trim();if(n.length<3||!/\s/.test(n)){toast('Informe nome e sobrenome');$('lNome').focus();return}
- USER={id:'local:'+n.toLowerCase(),nome:n,funcao:f,operacional:true,local:true};grava('usuario',USER);$('pLogin').classList.remove('show');ctxUI();toast('Olá, '+n.split(' ')[0])};
-$('lFunc').addEventListener('keydown',e=>{if(e.key==='Enter')$('bNome').click()});
-$('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});
-$('bSair').onclick=()=>{const b=$('bSair');if(!SERVIDOR_URL){$('pAj').classList.remove('show');pedeNome();return}if(b.textContent!=='Confirmar saída'){b.textContent='Confirmar saída';setTimeout(()=>b.textContent='Sair deste aparelho',4000);return}
- TOKEN='';USER=null;grava('token','');grava('usuario',null);$('pAj').classList.remove('show');pedeLogin('Você saiu. Fotos que ainda estavam na fila continuam guardadas e sobem quando alguém entrar.')};
+$('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});$('lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});
+$('bSair').onclick=()=>sairLocal(SERVIDOR_URL?'Você saiu. Fotos que ainda estavam na fila continuam guardadas e sobem quando alguém entrar.':'Você saiu. Entre com o e-mail de quem vai usar a câmera.');
+$('bUser').onclick=()=>{if(!USER){pedeLogin();return}ajUI();abre('pAj')};
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 let filaBusy=false;
 async function fila(){if(!SERVIDOR_URL||!TOKEN||filaBusy||!navigator.onLine||!DB)return;filaBusy=true;
@@ -700,11 +900,11 @@ async function nuvemUI(){if(!SERVIDOR_URL||!DB){$('nuvem').classList.remove('sho
 addEventListener('online',fila);addEventListener('offline',nuvemUI);setInterval(fila,60000);
 /* sem servidor: lista de condomínios do arquivo condominios.json (modo teste) */
 async function carregaConds(){if(SERVIDOR_URL){if(TOKEN&&navigator.onLine){try{const j=await api('config',{});if(j.ok){USER=j.usuario;grava('usuario',USER);aplicaCfg(j.config)}}catch(e){}}else if(!TOKEN)pedeLogin();return}
- if(!USER||!USER.nome)pedeNome();
- try{const r=await fetch('condominios.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
-  const cfg={condominios:(Array.isArray(j)?j:(j.condominios||[])).filter(c=>c&&/^\d{4}$/.test(String(c.cod))&&c.nome&&(!c.sit||/ativ/i.test(c.sit))).map(c=>({cod:String(c.cod),nome:String(c.nome),end:String(c.end||''),gps:c.gps||null,raio:+c.raio||200})),torres:j.torres||[],locais:j.locais||[]};
-  if(USER&&Array.isArray(USER.condominios)&&USER.condominios.length&&USER.condominios.indexOf('*')<0)cfg.condominios=cfg.condominios.filter(c=>USER.condominios.indexOf(c.cod)>=0);
-  aplicaCfg(cfg)}catch(e){if(CFG)aplicaCfg(CFG)}}
+ 
+ if(!USER||!USER.email){USER=null;userUI();pedeLogin();return}
+ userUI();if(CFG)aplicaCfg(filtraCfg(CFG));
+ try{const j=await acessoLocal(USER.email,null,true);if(j.fora){sairLocal('Seu acesso à câmera não está mais ativo. Fale com a equipe Paiva.',1);return}
+  USER=j.u;grava('usuario',USER);userUI();aplicaCfg(filtraCfg(j.cfg))}catch(e){}}
 /* ajustes */
 const MODS=[['rodape','Duas linhas na base (padrão)'],['completo','Quadro sobre a imagem'],['minimo','Uma linha sobre a imagem']];
 const CAMPOS=[['hora','Hora'],['data','Data'],['dia','Dia da semana'],['cond','Condomínio'],['end','Endereço'],['local','Local'],['gps','Coordenadas'],['precisao','Precisão e altitude'],['tipo','Tipo'],['obs','Observação'],['resp','Responsável'],['codigo','Código de verificação'],['logo','Nome Paiva']];
@@ -712,7 +912,7 @@ async function permUI(){const e=$('permTxt');if(!e)return;let st='';try{st=(awai
  e.textContent=st==='granted'?'Câmera liberada para sempre neste aparelho.':st==='denied'?'Câmera bloqueada neste navegador: siga os passos abaixo.':'O navegador ainda pode perguntar. Na próxima vez, escolha Permitir.';e.className=st==='granted'?'ok':st==='denied'?'al':''}
 function ajUI(){permUI();$('mods').innerHTML=MODS.map(m=>'<label><input type="radio" name="mod" value="'+m[0]+'"'+(AJ.modelo===m[0]?' checked':'')+'>'+m[1]+'</label>').join('');
  $('campos').innerHTML=CAMPOS.map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(AJ.campos[c[0]]?' checked':'')+'>'+c[1]+'</label>').join('');
- $('aUser').textContent=USER&&USER.nome?USER.nome+(USER.funcao?' · '+USER.funcao:''):'Usuário não identificado';$('aUserNota').textContent=SERVIDOR_URL?'Vem do seu usuário na Central de cadastros e permissões. Não é editável aqui.':'Nome digitado neste aparelho. Para trocar, toque em Trocar usuário.';$('bSair').textContent=SERVIDOR_URL?'Sair deste aparelho':'Trocar usuário';$('aPos').value=AJ.pos;$('aTam').value=String(AJ.tam);$('aQual').value=String(AJ.qual);$('aSom').checked=AJ.som;
+ $('aUser').textContent=USER&&USER.nome?USER.nome+(USER.funcao?' · '+USER.funcao:''):'Usuário não identificado';$('aUserNota').textContent=(USER&&USER.email?USER.email+' · ':'')+'Nome, cargo e condomínios vêm da Central de cadastros e permissões.';$('aPos').value=AJ.pos;$('aTam').value=String(AJ.tam);$('aQual').value=String(AJ.qual);$('aSom').checked=AJ.som;
  $('sobre').textContent='Hora '+(horaRede?'conferida pela internet'+(offset?' (relógio do aparelho difere '+Math.round(offset/1000)+' s)':''):'do aparelho (sem conferência pela internet)')+'. '+(SERVIDOR_URL?(TOKEN?'Conectado ao servidor da Paiva.':'Sem login no servidor.'):'Modo teste: sem envio ao Drive.')}
 $('pAj').addEventListener('input',e=>{const t=e.target;if(t.name==='mod')AJ.modelo=t.value;else if(t.dataset.c)AJ.campos[t.dataset.c]=t.checked?1:0;
  else if(t.id==='aPos'){AJ.pos=t.value;if(!marcaOn)toast('A marca está desligada: ligue para ver a posição')}else if(t.id==='aTam')AJ.tam=+t.value;else if(t.id==='aSom')AJ.som=t.checked;
