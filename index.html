@@ -496,7 +496,7 @@ select option,select optgroup{background:#15191B}
   <div class="cx">
    <h3><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 2v8M5 7l3 3 3-3M2 12v2h12v-2"/></svg>ARQUIVOS</h3>
    <label for="aQual">Qualidade</label><select id="aQual"><option value="720">720p (arquivos menores)</option><option value="1080" selected>1080p</option><option value="1440">Máxima disponível</option></select>
-   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label><label><input type="checkbox" id="aBaixa">Salvar sempre na galeria do celular (no Android aparece o aviso de download)</label></div>
+   <div class="chk"><label><input type="checkbox" id="aSom" checked>Gravar som nos vídeos</label><div id="pastaBox" hidden style="margin:10px 0"><button class="btn" id="bPasta">Escolher a pasta da câmera do celular</button><p class="nota" id="pastaTxt" style="margin-top:6px"></p></div><label><input type="checkbox" id="aBaixa">Salvar sempre na galeria do celular (no Android aparece o aviso de download)</label></div>
    <p class="nota">Toda foto e todo vídeo vão sozinhos para o Drive da Paiva (pasta 0000 - BASE DE DADOS - FOTOS CAMERA › condomínio › mês) e ficam guardados na galeria do app. No Android a foto também vai sozinha para a galeria do celular (álbum Download). No iPhone, toque em <b>Galeria</b> depois da foto e em Salvar imagem. Sem internet, o envio espera na fila.</p>
    <p class="nota" id="sobre"></p>
   </div>
@@ -541,7 +541,7 @@ let AJ=ler('ajustes',{});AJ={...DEF,...AJ,campos:{...DEF.campos,...(AJ.campos||{
 if(!AJ.v2){AJ.modelo='rodape';AJ.v2=1;grava('ajustes',AJ)} // padrão Paiva 24/12: duas linhas na base, fora da imagem
 let CTX=ler('ctx',{cond:'',tipo:'Manutenção preventiva',etapa:'',localSel:'',outro:'',torre:'',andar:'',local:'',obs:''});
 let CONDS=ler('conds',{}),CFG=ler('cfg',null),TOKEN=ler('token','');
-let modo='foto',marcaOn=ler('marca',true); // 1ª vez ligada; depois vale a última escolha do usuário
+let modo='foto',marcaOn=true; // Paiva, 01/01/2027: toda foto sai com os dados da tela (marca obrigatória)
 /* usuário logado: nome, função e condomínios liberados vêm da Central de cadastros e permissões */
 let USER=ler('usuario',null);
 const respNome=()=>USER&&USER.nome?USER.nome:''; // marca d'água sempre começa ligada
@@ -600,7 +600,7 @@ async function abreCam(){
  catch(e){abrindo=false;$('avisoT').textContent=e.name==='NotAllowedError'?'A câmera foi bloqueada.':'Não consegui abrir a câmera.';
   $('avisoD').innerHTML=e.name==='NotAllowedError'?'<ol><li>Toque no cadeado ao lado do endereço (ou em Ajustes do navegador).</li><li>Em Permissões, marque Câmera e Localização como Permitir.</li><li>Volte aqui e toque em Tentar de novo.</li></ol>':E(String(e.message||e));$('bTenta').style.display=''}}
 $('bTenta').onclick=abreCam;
-$('bMarca').onclick=()=>{if(gravando){toast('Pare a gravação para mudar a marca');return}marcaOn=!marcaOn;grava('marca',marcaOn);const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'));b.dataset.tip=marcaOn?'Marca d\'água ligada (toque para desligar)':'Marca d\'água desligada (toque para ligar)';toast(marcaOn?'Marca d\'água ligada':'Marca d\'água desligada (os dados continuam no registro)')};
+$('bMarca').hidden=true;$('bMarca').onclick=()=>{return;if(gravando){toast('Pare a gravação para mudar a marca');return}marcaOn=!marcaOn;grava('marca',marcaOn);const b=$('bMarca');b.classList.toggle('on',marcaOn);b.setAttribute('aria-pressed',marcaOn);b.setAttribute('aria-label','Marca d\'água '+(marcaOn?'ligada':'desligada'));b.dataset.tip=marcaOn?'Marca d\'água ligada (toque para desligar)':'Marca d\'água desligada (toque para ligar)';toast(marcaOn?'Marca d\'água ligada':'Marca d\'água desligada (os dados continuam no registro)')};
 $('bVira').onclick=()=>{if(gravando)return;face=face==='environment'?'user':'environment';abreCam()};
 $('bTorch').onclick=async()=>{if(!track)return;const c=track.getCapabilities?track.getCapabilities():{};if(!c.torch){toast('Lanterna indisponível nesta câmera');return}
  torch=!torch;try{await track.applyConstraints({advanced:[{torch}]});$('bTorch').classList.toggle('on',torch)}catch(e){toast('Lanterna indisponível')}};
@@ -702,11 +702,25 @@ async function miniatura(src){const c=document.createElement('canvas'),k=240/Mat
 const nome=r=>[(r.cond||'0000'),r.quando.slice(0,10),fHora(new Date(r.quando)).replace(':','h'),r.codigo].join('_')+'.'+(r.tipo==='video'?(/mp4/.test(r.mime)?'mp4':'webm'):'jpg');
 async function guarda(r,blob){if(TAREFA_EXT&&!TAREFA_EXT.bloq&&!r.tarefaId&&(!TAREFA_EXT.cod||r.cond===CTX.cond&&String(r.cond).padStart(4,'0')===TAREFA_EXT.cod.padStart(4,'0')))r.tarefaId=TAREFA_EXT.id;r.mime=blob.type;r.tam=blob.size;r.sha256=await hash(blob);r.blob=blob;
  try{await salvaReg(r)}catch(e){toast('Sem espaço para guardar no app. Salve no aparelho.');baixa(r);return}
- $('gal').style.backgroundImage='url('+r.thumb+')';if(ler('baixaAuto2',BAIXA_PAD))baixa(r);mostraPos(r);fila();if(modoTar){modoTar=false;$('bTarefa').classList.remove('on');abreTarefa(r)}}
+ $('gal').style.backgroundImage='url('+r.thumb+')';if(APP_NATIVO)salvaNativo(r);else if(PODE_PASTA&&PASTA&&await pastaOk()){if(!await salvaPasta(r)&&ler('baixaAuto2',BAIXA_PAD))baixa(r)}else if(ler('baixaAuto2',BAIXA_PAD))baixa(r);mostraPos(r);fila();if(modoTar){modoTar=false;$('bTarefa').classList.remove('on');abreTarefa(r)}}
+/* pasta da câmera do celular (Paiva, 01/01/2027): a pessoa escolhe DCIM/Camera uma vez; cada foto é gravada ali direto, sem download (Chrome 132+ no Android) */
+const PODE_PASTA=!!window.showDirectoryPicker&&ehAndroid;let PASTA=null;
+const pastaDB=()=>new Promise((ok,no)=>{const q=indexedDB.open('cameraPaivaPasta',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function pastaLe(){try{const d=await pastaDB();PASTA=await new Promise(ok=>{const g=d.transaction('p').objectStore('p').get('camera');g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ok(null)})}catch(e){PASTA=null}pastaUI()}
+async function pastaGrava(h){const d=await pastaDB();await new Promise(ok=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(h,'camera');t.oncomplete=ok;t.onerror=ok})}
+function pastaUI(){const b=$('pastaBox');if(!b)return;b.hidden=!PODE_PASTA||APP_NATIVO;$('pastaTxt').textContent=PASTA?'As fotos são gravadas direto na pasta "'+PASTA.name+'" do celular (e vão para o Drive).':'Escolha uma vez a pasta DCIM › Camera: as fotos passam a ir direto para a galeria, sem download.';$('bPasta').textContent=PASTA?'Trocar a pasta do celular':'Escolher a pasta da câmera do celular'}
+async function pastaEscolhe(){try{const h=await window.showDirectoryPicker({id:'cameraPaiva',mode:'readwrite',startIn:'pictures'});PASTA=h;await pastaGrava(h);pastaUI();toast('Pronto: as fotos vão direto para "'+h.name+'"');return true}catch(e){if(e&&e.name!=='AbortError')toast('Não consegui usar essa pasta: '+(e.message||e.name));return false}}
+async function pastaOk(){if(!PASTA)return false;try{const o={mode:'readwrite'};if(await PASTA.queryPermission(o)==='granted')return true;return await PASTA.requestPermission(o)==='granted'}catch(e){return false}}
+async function salvaPasta(r){try{const fh=await PASTA.getFileHandle(nome(r),{create:true});const w=await fh.createWritable();await w.write(r.blob);await w.close();return true}catch(e){toast('Não gravou na pasta do celular: '+(e.message||e.name));return false}}
+let pastaPerg=false;
+/* app Android Câmera Paiva: grava direto na pasta da câmera do celular (DCIM/Camera), sem download */
+const APP_NATIVO=!!(window.PaivaApp&&window.PaivaApp.salvarGaleria);
+async function salvaNativo(r){try{const ok=window.PaivaApp.salvarGaleria(await b64(r.blob),nome(r),r.blob.type||r.mime||'image/jpeg');if(String(ok)!=='ok')toast('Não salvou na galeria: '+ok)}catch(e){toast('Não salvou na galeria do celular')}}
 function baixa(r){const u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=nome(r);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
 /* ---------- foto ---------- */
 async function foto(){if(!v.videoWidth)return;
+ if(PODE_PASTA&&!APP_NATIVO){if(PASTA)pastaOk();else if(!pastaPerg){pastaPerg=true;toast('Escolha a pasta DCIM › Camera: as fotos vão direto para a galeria');await pastaEscolhe()}}
  const dt=agora();codAtual=codigoNovo();sujo=true;
  const c=document.createElement('canvas'),vh=v.videoHeight;c.width=v.videoWidth;c.height=vh+(rodape()?faixaAlt(c.width):0);const k=c.getContext('2d');
  k.drawImage(v,0,0);if(marcaOn)carimbo(k,c.width,vh,dt,codAtual); // foto salva sem espelho: placas e textos legíveis
@@ -745,7 +759,8 @@ let modoTar=false,posT=null,regTar=null,priTar='Média';
 const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.indexOf(t)>=0; // telas liberadas na Central
 function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREFA_EXT;$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
 $('posX').onclick=()=>$('pos').classList.remove('show');
-$('bGalS').onclick=async()=>{const x=regTar;if(!x||!x.blob)return;const f=new File([x.blob],nome(x),{type:x.blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}baixa(x)};
+$('bGalS').onclick=async()=>{const x=regTar;if(!x||!x.blob)return;if(APP_NATIVO){await salvaNativo(x);toast('Salvo na galeria do celular');return}const f=new File([x.blob],nome(x),{type:x.blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}baixa(x)};
+{const bp=$('bPasta');if(bp)bp.onclick=pastaEscolhe;pastaLe()}
 {const b=$('aBaixa');if(b){b.checked=!!ler('baixaAuto2',BAIXA_PAD);b.onchange=()=>grava('baixaAuto2',b.checked)}}
 function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(posT);
  $('tFoto').src=r.thumb;const d=new Date(r.quando);
