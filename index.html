@@ -361,6 +361,13 @@ select option,select optgroup{background:#15191B}
 }
 #pos .gerar.sec{background:transparent;border-color:rgba(143,181,155,.55);padding:0 12px;font-size:14px;gap:6px}
 #pos{flex-wrap:wrap}#pos span{flex:1 1 0;min-width:120px}#pos #bGerar,#pos .gerar.sec{flex:1 1 40%;justify-content:center;min-height:48px}#pos .x{order:-1;margin-left:auto}#pos img{order:-3}#pos span{order:-2}
+/* "Foto salva" discreto (Paiva, 01/01 17h08): faixa fina embaixo, não cobre a imagem nem a próxima foto */
+#pos{left:8px!important;right:auto!important;bottom:8px!important;max-width:min(92%,440px);flex-wrap:nowrap!important;gap:8px!important;padding:5px 6px!important;border-top-width:2px!important;background:rgba(23,25,28,.78)!important}
+#pos img{width:34px!important;height:34px!important;order:0!important}#pos span{order:0!important;flex:1 1 auto!important;min-width:0!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pos #bGerar,#pos .gerar.sec{flex:none!important;min-height:34px!important;padding:0 9px!important;font-size:12px!important;gap:4px!important}#pos #bGerar svg,#pos .gerar.sec svg{width:16px;height:16px}
+#pos .x{order:0!important;margin:0!important;width:30px!important;height:30px!important;font-size:14px!important}
+#pasChip{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:4;display:none;background:var(--verde);color:#fff;border:1px solid var(--vidro);padding:8px 14px;font-weight:800;font-size:14px}
+#pasChip.show{display:block}
 </style>
 </head>
 <body>
@@ -378,12 +385,12 @@ select option,select optgroup{background:#15191B}
  <div id="vista">
   <canvas id="tela"></canvas>
   <video id="cam" playsinline muted autoplay></video>
-  <div class="gps" id="gpsTxt">Buscando GPS…</div>
+  <div class="gps" id="gpsTxt">Buscando GPS…</div><div id="verTxt" style="position:absolute;right:8px;bottom:6px;z-index:2;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.45);pointer-events:none"></div>
   <div class="nuvem" id="nuvem"></div>
   <div class="rec" id="recTxt">● 00:00</div>
   <div class="zoom" id="zoom"></div>
-  <div id="flash"></div>
-  <div id="pos" role="status"><img id="posImg" alt=""><span id="posTxt">Foto salva</span><button id="bGerar"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M10 6v8M6 10h8"/></svg>Gerar tarefa</button><button id="bGalS" class="gerar sec" aria-label="Salvar na galeria do celular"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v9M6 8l4 4 4-4M3 15v2h14v-2"/></svg>Galeria</button><button class="x" id="posX" aria-label="Fechar">✕</button></div>
+  <div id="flash"></div><button id="pasChip">📁 Escolher pasta da galeria</button>
+  <div id="pos" role="status"><img id="posImg" alt=""><span id="posTxt">Foto salva</span><button id="bGerar"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M10 6v8M6 10h8"/></svg>Tarefa</button><button id="bGalS" class="gerar sec" aria-label="Salvar na galeria do celular"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v9M6 8l4 4 4-4M3 15v2h14v-2"/></svg>Galeria</button><button class="x" id="posX" aria-label="Fechar">✕</button></div>
   <div id="aviso"><div><b id="avisoT">Abrindo a câmera…</b><div id="avisoD" style="font-size:14px;opacity:.85;margin-top:8px"></div><button class="btn pri" id="bTenta">Tentar de novo</button></div></div>
  </div>
  <div class="bar">
@@ -582,7 +589,8 @@ function autoCond(){if(!POS||TAREFA_EXT)return;let best=null;
 const v=$('cam'),tela=$('tela'),tx=tela.getContext('2d');
 let stream=null,face='environment',track=null,torch=false,espelho=false;
 const ehCel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const ehAndroid=/Android/i.test(navigator.userAgent),BAIXA_PAD=ehAndroid; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
+const ehAndroid=/Android/i.test(navigator.userAgent),BAIXA_PAD=false; /* 01/01 17h08: download atrapalha foto em sequência; no Android a foto vai para a pasta escolhida */
+const VERSAO='v23'; /* Paiva, 01/01/2027 16h52: no Android toda foto vai sozinha para a galeria (pasta Download) */
 let abrindo=false;
 async function abreCam(){
  if(abrindo)return;
@@ -708,7 +716,7 @@ const PODE_PASTA=!!window.showDirectoryPicker&&ehAndroid;let PASTA=null;
 const pastaDB=()=>new Promise((ok,no)=>{const q=indexedDB.open('cameraPaivaPasta',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 async function pastaLe(){try{const d=await pastaDB();PASTA=await new Promise(ok=>{const g=d.transaction('p').objectStore('p').get('camera');g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ok(null)})}catch(e){PASTA=null}pastaUI()}
 async function pastaGrava(h){const d=await pastaDB();await new Promise(ok=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(h,'camera');t.oncomplete=ok;t.onerror=ok})}
-function pastaUI(){const b=$('pastaBox');if(!b)return;b.hidden=!PODE_PASTA||APP_NATIVO;$('pastaTxt').textContent=PASTA?'As fotos são gravadas direto na pasta "'+PASTA.name+'" do celular (e vão para o Drive).':'Escolha uma vez a pasta DCIM › Camera: as fotos passam a ir direto para a galeria, sem download.';$('bPasta').textContent=PASTA?'Trocar a pasta do celular':'Escolher a pasta da câmera do celular'}
+function pastaUI(){const pc=$('pasChip');if(pc)pc.classList.toggle('show',PODE_PASTA&&!APP_NATIVO&&!PASTA);const b=$('pastaBox');if(!b)return;b.hidden=!PODE_PASTA||APP_NATIVO;$('pastaTxt').textContent=PASTA?'As fotos são gravadas direto na pasta "'+PASTA.name+'" do celular (e vão para o Drive).':'Escolha uma vez a pasta DCIM › Camera: as fotos passam a ir direto para a galeria, sem download.';$('bPasta').textContent=PASTA?'Trocar a pasta do celular':'Escolher a pasta da câmera do celular'}
 async function pastaEscolhe(){try{const h=await window.showDirectoryPicker({id:'cameraPaiva',mode:'readwrite',startIn:'pictures'});PASTA=h;await pastaGrava(h);pastaUI();toast('Pronto: as fotos vão direto para "'+h.name+'"');return true}catch(e){if(e&&e.name!=='AbortError')toast('Não consegui usar essa pasta: '+(e.message||e.name));return false}}
 async function pastaOk(){if(!PASTA)return false;try{const o={mode:'readwrite'};if(await PASTA.queryPermission(o)==='granted')return true;return await PASTA.requestPermission(o)==='granted'}catch(e){return false}}
 async function salvaPasta(r){try{const fh=await PASTA.getFileHandle(nome(r),{create:true});const w=await fh.createWritable();await w.write(r.blob);await w.close();return true}catch(e){toast('Não gravou na pasta do celular: '+(e.message||e.name));return false}}
@@ -757,10 +765,11 @@ document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='AudioVolumeUp'
 const TAREFAS_URL=window.TAREFAS_URL||'';const TAREFAS_APP='https://claude.ai/artifact/Wjbcu7B2pnG6FaHqK17Duc';
 let modoTar=false,posT=null,regTar=null,priTar='Média';
 const pode=t=>!(USER&&Array.isArray(USER.telas)&&USER.telas.length)||USER.telas.indexOf(t)>=0; // telas liberadas na Central
-function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREFA_EXT;$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),9000)}
+function mostraPos(r){regTar=r;$('bGerar').hidden=!pode('Gerar tarefa')||!!TAREFA_EXT;$('posImg').src=r.thumb;$('posTxt').textContent=(r.tipo==='video'?'Vídeo salvo':'Foto salva')+' · '+r.codigo;$('pos').classList.add('show');clearTimeout(posT);posT=setTimeout(()=>$('pos').classList.remove('show'),3500)}
 $('posX').onclick=()=>$('pos').classList.remove('show');
 $('bGalS').onclick=async()=>{const x=regTar;if(!x||!x.blob)return;if(APP_NATIVO){await salvaNativo(x);toast('Salvo na galeria do celular');return}const f=new File([x.blob],nome(x),{type:x.blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}baixa(x)};
-{const bp=$('bPasta');if(bp)bp.onclick=pastaEscolhe;pastaLe()}
+$('verTxt').textContent='Câmera Paiva '+VERSAO;
+{const bp=$('bPasta');if(bp)bp.onclick=pastaEscolhe;$('pasChip').onclick=pastaEscolhe;pastaLe()}
 {const b=$('aBaixa');if(b){b.checked=!!ler('baixaAuto2',BAIXA_PAD);b.onchange=()=>grava('baixaAuto2',b.checked)}}
 function abreTarefa(r){regTar=r;$('pos').classList.remove('show');clearTimeout(posT);
  $('tFoto').src=r.thumb;const d=new Date(r.quando);
@@ -954,7 +963,7 @@ async function permUI(){const e=$('permTxt');if(!e)return;let st='';try{st=(awai
 function ajUI(){permUI();$('mods').innerHTML=MODS.map(m=>'<label><input type="radio" name="mod" value="'+m[0]+'"'+(AJ.modelo===m[0]?' checked':'')+'>'+m[1]+'</label>').join('');
  $('campos').innerHTML=CAMPOS.map(c=>'<label><input type="checkbox" data-c="'+c[0]+'"'+(AJ.campos[c[0]]?' checked':'')+'>'+c[1]+'</label>').join('');
  $('aUser').textContent=USER&&USER.nome?USER.nome+(USER.funcao?' · '+USER.funcao:''):'Usuário não identificado';$('aUserNota').textContent=(USER&&USER.email?USER.email+' · ':'')+'Nome, cargo e condomínios vêm da Central de cadastros e permissões.';$('aPos').value=AJ.pos;$('aTam').value=String(AJ.tam);$('aQual').value=String(AJ.qual);$('aSom').checked=AJ.som;
- $('sobre').textContent='Hora '+(horaRede?'conferida pela internet'+(offset?' (relógio do aparelho difere '+Math.round(offset/1000)+' s)':''):'do aparelho (sem conferência pela internet)')+'. '+(SERVIDOR_URL?(TOKEN?'Conectado ao servidor da Paiva.':'Sem login no servidor.'):'Modo teste: sem envio ao Drive.')}
+ $('sobre').textContent='Versão '+VERSAO+(PODE_PASTA?'':ehAndroid?' · este Chrome não grava em pasta (atualize o Chrome)':'')+'. Hora '+(horaRede?'conferida pela internet'+(offset?' (relógio do aparelho difere '+Math.round(offset/1000)+' s)':''):'do aparelho (sem conferência pela internet)')+'. '+(SERVIDOR_URL?(TOKEN?'Conectado ao servidor da Paiva.':'Sem login no servidor.'):'Modo teste: sem envio ao Drive.')}
 $('pAj').addEventListener('input',e=>{const t=e.target;if(t.name==='mod')AJ.modelo=t.value;else if(t.dataset.c)AJ.campos[t.dataset.c]=t.checked?1:0;
  else if(t.id==='aPos'){AJ.pos=t.value;if(!marcaOn)toast('A marca está desligada: ligue para ver a posição')}else if(t.id==='aTam')AJ.tam=+t.value;else if(t.id==='aSom')AJ.som=t.checked;
  else if(t.id==='aQual'){AJ.qual=+t.value;grava('ajustes',AJ);abreCam()}grava('ajustes',AJ);sujo=true});
