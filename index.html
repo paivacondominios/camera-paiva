@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Câmera Paiva">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
-<script src="config.js?v=12"></script>
+<script src="config.js?v=13"></script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -346,6 +346,20 @@ select option,select optgroup{background:#15191B}
 .msg.eu{background:linear-gradient(135deg,#1F7B47,#0E4124)!important;border:1px solid #4CCB85}
 .alfIn{background:rgba(16,19,22,.9)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Celular deitado (Paiva, 01/01/2027): imagem ocupa a tela, controles na lateral */
+@media (orientation:landscape) and (max-height:560px){
+#app{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+.top{grid-column:1;grid-row:1;flex-wrap:nowrap!important;gap:6px!important;padding:4px calc(env(safe-area-inset-left) + 8px) 4px 8px!important}
+.top .brandrow{flex:0 0 auto!important;gap:6px}.top .brandrow .logo,.top .brandrow .app,.top .brandrow .sp{display:none}
+.top .ctlrow{flex:1 1 auto!important;flex-basis:auto!important;min-width:0}
+.top .ic{width:38px!important;height:38px!important}.top .chip{min-height:36px;max-width:38vw}.top .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user span{max-width:16vw}.user em{display:none}
+#vista{grid-column:1;grid-row:2;min-height:0}
+.bar{grid-column:2;grid-row:1/3;display:flex!important;flex-direction:column;justify-content:center;align-items:center;border-top:0!important;border-left:2px solid var(--verde)!important;padding:8px calc(env(safe-area-inset-right) + 10px) 8px 10px!important}
+.bar .ctrl{flex-direction:column-reverse;gap:16px}.bar .modos{flex-direction:column;gap:6px;margin:0 0 12px}
+#pLogin .lg,#pLogin .cnt{overflow-y:auto;max-height:100%}
+}
 </style>
 </head>
 <body>
@@ -388,9 +402,9 @@ select option,select optgroup{background:#15191B}
    <div class="lgHead"><img src="logo-paiva.png" alt="Paiva Condomínios" class="lgLogo" width="170" height="38"><div class="lgT"><span class="tema"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l2-3h6l2 3h4v12H2z"/><circle cx="11" cy="12.5" r="3.6"/></svg></span><div><small>CÂMERA PAIVA</small><h2>Entrar</h2></div></div></div>
    <div class="lgBody">
     <label for="lEmail">Seu e-mail (usuário)</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" placeholder="nome@paivacondominios.com.br">
-    <div id="lPinBox" hidden><label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números"></div>
+    <div id="lPinBox"><label for="lPin">Seu PIN (senha)</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4 a 6 números"></div>
     <button class="btn pri" id="bEntrar">Entrar</button>
-    <p class="nota" id="lMsg">Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado.</p>
+    <p class="nota" id="lMsg">Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail e PIN.</p>
    </div>
   </div>
  </div>
@@ -844,11 +858,15 @@ $('bImplOk').onclick=async()=>{const n=$('iNome').value.trim();if(n.length<3){to
 
 /* servidor: login, bases e fila de envio ao Drive */
 async function api(acao,dados){const r=await fetch(SERVIDOR_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,token:TOKEN,...dados}),redirect:'follow'});
- if(!r.ok)throw new Error('servidor '+r.status);const j=await r.json();if(j.erro==='login_expirado'){TOKEN='';grava('token','');pedeLogin('Seu acesso expirou. Entre de novo.');throw new Error('login')}return j}
+ if(!r.ok)throw new Error('servidor '+r.status);const j=await r.json();
+ if(j.erro==='login_expirado'){
+  if(!renovou&&USER&&USER.email){try{const l=await api('login',{email:USER.email},true);if(l.ok&&l.token){TOKEN=l.token;grava('token',TOKEN);if(l.usuario){USER=Object.assign({},USER,l.usuario,{email:USER.email});grava('usuario',USER)}if(l.config)aplicaCfg(l.config);return api(acao,dados,true)}}catch(e){}}
+  TOKEN='';grava('token','');pedeLogin('Seu acesso expirou. Entre de novo.');throw new Error('login')}
+ return j}
 function aplicaCfg(cfg){if(!cfg)return;CFG=cfg;grava('cfg',CFG);const o={};
  for(const c of cfg.condominios||[])o[c.cod]={cod:c.cod,nome:c.nome,end:c.end||'',gps:Array.isArray(c.gps)&&isFinite(c.gps[0])?{lat:+c.gps[0],lon:+c.gps[1]}:(c.gps&&isFinite(c.gps.lat)?{lat:+c.gps.lat,lon:+c.gps.lon}:null),raio:+c.raio||200};
  CONDS=o;grava('conds',CONDS);const ks=Object.keys(CONDS);if(ks.length===1)CTX.cond=ks[0];if(!CONDS[CTX.cond])CTX.cond='';grava('ctx',CTX);ctxUI();tarefaCond();autoCond()}
-function pedeLogin(msg,al){$('lPinBox').hidden=!$('lPin').value;$('lMsg').textContent=msg||'Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado.';$('lMsg').classList.toggle('al',!!al);abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
+function pedeLogin(msg,al){$('lPinBox').hidden=false;$('lMsg').textContent=msg||'Seu nome, cargo e condomínios liberados vêm da Central de cadastros e permissões. Só entra quem está cadastrado, com e-mail e PIN.';$('lMsg').classList.toggle('al',!!al);abre('pLogin');setTimeout(()=>$('lEmail').focus(),200)}
 /* acesso sem servidor: acesso.json cifrado; cada e-mail abre só o próprio cadastro (gerado da aba Usuarios, alimentada pela Central) */
 const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function sha(x){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
@@ -868,15 +886,15 @@ $('bEntrar').onclick=async()=>{const email=$('lEmail').value.trim(),pin=$('lPin'
   $('bEntrar').disabled=true;$('lMsg').classList.remove('al');$('lMsg').textContent='Conferindo seu cadastro…';
   try{const j=await acessoLocal(email,pin);
    if(j.fora){pedeLogin('Este e-mail não tem acesso à Câmera Paiva. Peça o cadastro à equipe Paiva (Central de cadastros e permissões).',1);return}
-   if(j.precisaPin){$('lPinBox').hidden=false;$('lMsg').textContent='Digite o seu PIN.';$('lPin').focus();return}
+   if(j.precisaPin){$('lPinBox').hidden=false;$('lPin').value='';$('lMsg').textContent=j.erro||'Digite o seu PIN.';$('lMsg').classList.add('al');$('lPin').focus();return}
    if(j.erro){pedeLogin(j.erro,1);$('lPinBox').hidden=false;return}
    USER=j.u;grava('usuario',USER);userUI();aplicaCfg(filtraCfg(j.cfg));$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0])}
   catch(e){pedeLogin(navigator.onLine?'Não consegui conferir o cadastro. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.',1)}
   finally{$('bEntrar').disabled=false}return}
- if(!email){pedeLogin('Digite o seu e-mail.',1);return}
+ if(!email){pedeLogin('Digite o seu e-mail.',1);return}if(!pin){$('lMsg').textContent='Digite o seu PIN.';$('lMsg').classList.add('al');$('lPin').focus();return}
  $('bEntrar').disabled=true;$('lMsg').textContent='Conferindo…';
- try{const j=await api('login',{email,pin});if(j.precisaPin){$('lPinBox').hidden=false;$('lMsg').textContent='Digite o seu PIN.';$('lPin').focus();return}if(!j.ok){$('lMsg').textContent=j.erro||'Não foi possível entrar.';$('lMsg').classList.add('al');return}
-  TOKEN=j.token;grava('token',TOKEN);USER=j.usuario;grava('usuario',USER);userUI();aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
+ try{const j=await api('login',{email,pin});if(j.precisaPin){$('lPinBox').hidden=false;$('lPin').value='';$('lMsg').textContent=j.erro||'Digite o seu PIN.';$('lMsg').classList.add('al');$('lPin').focus();return}if(!j.ok){$('lMsg').textContent=j.erro||'Não foi possível entrar.';$('lMsg').classList.add('al');return}
+  TOKEN=j.token;grava('token',TOKEN);USER=Object.assign({},j.usuario,{email});grava('usuario',USER);userUI();aplicaCfg(j.config);$('lPin').value='';$('pLogin').classList.remove('show');toast('Olá, '+USER.nome.split(' ')[0]);fila()}
  catch(e){$('lMsg').textContent=navigator.onLine?'Não consegui falar com o servidor. Tente de novo.':'Sem internet. Conecte para entrar pela primeira vez.'}
  finally{$('bEntrar').disabled=false}};
 $('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});$('lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('bEntrar').click()});
